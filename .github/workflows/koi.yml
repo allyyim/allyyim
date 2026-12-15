@@ -1,0 +1,42 @@
+name: Feed the koi
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/generate_koi.py
+      - .github/workflows/koi.yml
+
+permissions:
+  contents: write
+
+jobs:
+  koi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate koi pond
+        env:
+          # Optional: add a KOI_TOKEN secret (PAT with read:user) to include private contributions.
+          GH_TOKEN: ${{ secrets.KOI_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python scripts/generate_koi.py --user "${{ github.repository_owner }}" --out assets/koi.svg
+
+      - name: Commit updated koi
+        run: |
+          if git diff --quiet -- assets/koi.svg && git ls-files --error-unmatch assets/koi.svg >/dev/null 2>&1; then
+            echo "Koi unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/koi.svg
+          git commit -m "🐟 Feed the koi"
+          git push
