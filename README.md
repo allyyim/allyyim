@@ -59,7 +59,7 @@ Scalable, resilient services — and untangling the architecture behind them.
 
 ---
 
-## 🐟 Contribution Koi Pond
+## 🐟 Koi Pond — Grown From My GitHub Contributions
 
 <div align="center">
 

@@ -369,23 +369,55 @@ def build_svg(weeks, commits, total_contribs, user):
 						for i, col in enumerate(LEVEL_COLORS.values()))
 			  + f'<text class="muted" x="{legend_x + 5 * STEP + 4}" y="{legend_y + 10}">More</text>')
 
-	# swim path: lanes across the grid with U-turns at each end
+	# swim path: gently weaving lanes with U-turns. Every joint has a horizontal
+	# tangent so the koi's heading never snaps (rotate="auto" follows the tangent).
 	top, bot = BOX_TOP + 42, box_bottom - 42
 	turn = (bot - top) * 0.66
 	xl, xr = 30 + turn, width - 30 - turn
-	seg = (xr - xl) / 4
-	swim = [f"M{xl:.0f},{top:.0f}"]
-	for i in range(4):
-		x0, x1 = xl + i * seg, xl + (i + 1) * seg
-		dy = 12 if i % 2 == 0 else -12
-		swim.append(f"C{x0 + seg / 3:.0f},{top - dy:.0f} {x1 - seg / 3:.0f},{top + dy:.0f} {x1:.0f},{top:.0f}")
-	swim.append(f"C{xr + turn:.0f},{top:.0f} {xr + turn:.0f},{bot:.0f} {xr:.0f},{bot:.0f}")
-	for i in range(4):
-		x0, x1 = xr - i * seg, xr - (i + 1) * seg
-		dy = 12 if i % 2 == 0 else -12
-		swim.append(f"C{x0 - seg / 3:.0f},{bot + dy:.0f} {x1 + seg / 3:.0f},{bot - dy:.0f} {x1:.0f},{bot:.0f}")
-	swim.append(f"C{xl - turn:.0f},{bot:.0f} {xl - turn:.0f},{top:.0f} {xl:.0f},{top:.0f}Z")
-	swim_path = " ".join(swim)
+	seg, amp = (xr - xl) / 4, 7
+	segs = []  # cubic segments: (p0, c1, c2, p1)
+
+	def lane(x_from, direction, y_mid):
+		for i in range(4):
+			x0, x1 = x_from + direction * i * seg, x_from + direction * (i + 1) * seg
+			y0, y1 = y_mid + amp * (-1) ** i, y_mid + amp * (-1) ** (i + 1)
+			segs.append(((x0, y0), (x0 + direction * seg / 3, y0), (x1 - direction * seg / 3, y1), (x1, y1)))
+
+	lane(xl, 1, top)
+	segs.append((segs[-1][3], (xr + turn, segs[-1][3][1]), (xr + turn, bot + amp), (xr, bot + amp)))
+	lane(xr, -1, bot)
+	segs.append((segs[-1][3], (xl - turn, segs[-1][3][1]), (xl - turn, top + amp), (xl, top + amp)))
+	swim_path = f"M{xl:.1f},{top + amp:.1f} " + " ".join(
+		f"C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p1[0]:.1f},{p1[1]:.1f}" for _, c1, c2, p1 in segs)
+
+	# wake: ripples spawn where the koi is at that moment (animateMotion is paced = constant speed)
+	pts = []
+	for p0, c1, c2, p1 in segs:
+		for k in range(40):
+			t = k / 40
+			mt = 1 - t
+			pts.append(tuple(mt ** 3 * p0[j] + 3 * mt * mt * t * c1[j] + 3 * mt * t * t * c2[j] + t ** 3 * p1[j] for j in (0, 1)))
+	pts.append(pts[0])
+	cum = [0.0]
+	for a, b in zip(pts, pts[1:]):
+		cum.append(cum[-1] + math.dist(a, b))
+	n_wake = int(swim_dur / 0.7)
+	wake, j = [], 0
+	for i in range(n_wake):
+		target = cum[-1] * i / n_wake
+		while cum[j + 1] < target:
+			j += 1
+		x, y = pts[j]
+		begin = swim_dur * i / n_wake
+		life = 2.6 / swim_dur
+		for rr, delay in ((28, 0), (18, 0.35)):
+			b = begin + delay
+			wake.append(
+				f'<circle cx="{x:.1f}" cy="{y:.1f}" r="0" fill="none" stroke="#a8ecff" stroke-width="1.1" opacity="0">'
+				f'<animate attributeName="r" values="{6 * scale:.1f};{rr * scale:.1f};{rr * scale:.1f}" keyTimes="0;{life:.4f};1" '
+				f'dur="{swim_dur}s" begin="{b:.2f}s" repeatCount="indefinite"/>'
+				f'<animate attributeName="opacity" values="0.55;0;0" keyTimes="0;{life:.4f};1" '
+				f'dur="{swim_dur}s" begin="{b:.2f}s" repeatCount="indefinite"/></circle>')
 
 	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
 	body_frames = [body_outline(p) for p in phases]
@@ -427,6 +459,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <g class="muted">{legend}</g>
   <g clip-path="url(#pond)">
 	{''.join(ripples)}
+	{''.join(wake)}
 	<g transform="translate(7,10)" opacity="0.45" filter="url(#blur)">
 	  <g>{motion}<g transform="scale({scale:.3f})"><use href="#koiBody" fill="#000"/></g></g>
 	</g>
