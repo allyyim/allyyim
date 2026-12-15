@@ -1,7 +1,7 @@
-"""Generate an animated koi pond SVG whose koi grows and gains colors with GitHub activity.
+"""Generate an animated koi swimming over a GitHub-style contribution grid.
 
-Size  -> driven by total commits over the past year.
-Color -> driven by commit frequency (active days in the last 30 days + current streak).
+The koi grows with total commits over the past year and gains more colors the
+more frequently you commit (active days in the last 30 days + current streak).
 
 Usage:
 	GH_TOKEN=... python scripts/generate_koi.py --user allyyim --out assets/koi.svg
@@ -24,19 +24,35 @@ query($login: String!) {
 	  totalCommitContributions
 	  restrictedContributionsCount
 	  contributionCalendar {
-		weeks { contributionDays { date contributionCount } }
+		totalContributions
+		weeks { contributionDays { date weekday contributionCount contributionLevel } }
 	  }
 	}
   }
 }
 """
 
-# Colors are unlocked in this order as activity increases.
-PALETTE = ["#ff6a2b", "#e8202a", "#f7b733", "#1b1b1f", "#3fa7ff", "#b05cff", "#2fd6b5", "#ff5fa2"]
-BASE_COLOR = "#fbf6ee"
+# Koi pattern colors, unlocked in this order as commit frequency increases.
+PALETTE = ["#e8461e", "#1c1c1e", "#f2b632", "#ff7f27", "#b3121f", "#9fb7c9", "#4a7ba6"]
+BASE_COLOR = "#f8f3ea"
 
-WIDTH, HEIGHT = 840, 300
+# GitHub dark-theme contribution colors.
+LEVEL_COLORS = {
+	"NONE": "#161b22",
+	"FIRST_QUARTILE": "#0e4429",
+	"SECOND_QUARTILE": "#006d32",
+	"THIRD_QUARTILE": "#26a641",
+	"FOURTH_QUARTILE": "#39d353",
+}
+BG, BORDER, TEXT, MUTED = "#0d1117", "#30363d", "#e6edf3", "#8b949e"
 
+CELL, GAP = 13, 3
+STEP = CELL + GAP
+GRID_X, GRID_Y = 52, 74
+FRAMES = 10
+
+
+# --------------------------------------------------------------------------- data
 
 def fetch_stats(user, token):
 	body = json.dumps({"query": QUERY, "variables": {"login": user}}).encode()
@@ -50,189 +66,364 @@ def fetch_stats(user, token):
 	if "errors" in data:
 		raise RuntimeError(data["errors"])
 	cc = data["data"]["user"]["contributionsCollection"]
-	days = [d for w in cc["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
-	days.sort(key=lambda d: d["date"])
-	today = dt.date.today()
-	cutoff = today - dt.timedelta(days=30)
-	recent = [d for d in days if dt.date.fromisoformat(d["date"]) > cutoff]
-	active_days = sum(1 for d in recent if d["contributionCount"] > 0)
+	weeks = [w["contributionDays"] for w in cc["contributionCalendar"]["weeks"]]
+	commits = cc["totalCommitContributions"] + cc["restrictedContributionsCount"]
+	return weeks, commits, cc["contributionCalendar"]["totalContributions"]
 
+
+def demo_weeks(active_days, seed="demo"):
+	rng = random.Random(seed)
+	today = dt.date.today()
+	start = today - dt.timedelta(days=364 + (today.weekday() + 1) % 7)
+	weeks, week = [], []
+	d = start
+	while d <= today:
+		recent = (today - d).days < 30
+		p = active_days / 30 if recent else 0.15
+		count = rng.choice([1, 1, 2, 3, 5, 8]) if rng.random() < p else 0
+		level = ("NONE" if count == 0 else "FIRST_QUARTILE" if count <= 1 else "SECOND_QUARTILE"
+				 if count <= 2 else "THIRD_QUARTILE" if count <= 4 else "FOURTH_QUARTILE")
+		week.append({"date": d.isoformat(), "weekday": (d.weekday() + 1) % 7,
+					 "contributionCount": count, "contributionLevel": level})
+		if len(week) == 7:
+			weeks.append(week)
+			week = []
+		d += dt.timedelta(days=1)
+	if week:
+		weeks.append(week)
+	return weeks
+
+
+def activity(weeks):
+	days = sorted((d for w in weeks for d in w), key=lambda d: d["date"])
+	cutoff = dt.date.today() - dt.timedelta(days=30)
+	active_days = sum(1 for d in days if dt.date.fromisoformat(d["date"]) > cutoff and d["contributionCount"] > 0)
 	streak = 0
 	for i, d in enumerate(reversed(days)):
 		if d["contributionCount"] > 0:
 			streak += 1
 		elif i == 0:
-			continue  # today with no contributions yet doesn't break the streak
+			continue  # no contributions yet today doesn't break the streak
 		else:
 			break
-
-	commits = cc["totalCommitContributions"] + cc["restrictedContributionsCount"]
-	return commits, active_days, streak
+	return active_days, streak
 
 
 def compute_traits(commits, active_days, streak):
-	# Size: logarithmic growth, 0.55x (tiny fry) -> 1.5x (big koi) at ~2000 commits/year.
 	growth = min(1.0, math.log10(commits + 1) / math.log10(2001))
-	scale = 0.55 + 0.95 * growth
-
-	# Color: frequency of committing (recent active days weighted with streak).
+	scale = 0.38 + 0.47 * growth  # tiny fry -> big koi at ~2000 commits/year
 	frequency = min(1.0, 0.75 * (active_days / 30) + 0.25 * min(streak, 30) / 30)
 	n_colors = round(frequency * len(PALETTE))
-
-	# More active koi swim a bit faster.
-	swim_dur = round(26 - 10 * frequency, 1)
+	swim_dur = round(75 - 30 * frequency, 1)
+	tail_dur = round(1.9 - 0.7 * frequency, 2)
 	level = 1 + round(growth * 4 + frequency * 5)
-	return scale, n_colors, swim_dur, level, growth, frequency
+	return scale, n_colors, swim_dur, tail_dur, level, frequency
 
 
-def koi_svg(scale, colors, seed, tail_dur):
+# --------------------------------------------------------------------------- koi geometry
+
+L = 100.0  # body length (snout to caudal peduncle) in local units
+WIDTH_PROFILE = [(0, 0), (0.03, 6.5), (0.1, 10.5), (0.22, 13), (0.38, 13.4),
+				 (0.55, 11.8), (0.7, 8.8), (0.85, 5.2), (1.0, 2.8)]
+
+
+def half_width(s):
+	for (s0, w0), (s1, w1) in zip(WIDTH_PROFILE, WIDTH_PROFILE[1:]):
+		if s <= s1:
+			t = (s - s0) / (s1 - s0)
+			t = (1 - math.cos(math.pi * t)) / 2
+			return w0 + (w1 - w0) * t
+	return WIDTH_PROFILE[-1][1]
+
+
+def spine(s, phase):
+	"""Point on the spine and its unit left-normal at parameter s (0 = snout, 1 = tail)."""
+	def pos(u):
+		amp = 0.8 + 8.5 * u * u
+		return (L / 2 - u * L, amp * math.sin(phase - 2 * math.pi * 0.85 * u))
+	p = pos(s)
+	a, b = pos(max(0, s - 0.01)), pos(min(1, s + 0.01))
+	tx, ty = b[0] - a[0], b[1] - a[1]
+	n = math.hypot(tx, ty)
+	tx, ty = tx / n, ty / n  # points toward the tail
+	return p, (ty, -tx), (tx, ty)
+
+
+def body_point(s, v, phase):
+	s = min(max(s, 0.0), 1.0)
+	v = min(max(v, -0.94), 0.94)
+	(px, py), (nx, ny), _ = spine(s, phase)
+	w = half_width(s) * v
+	return px + nx * w, py + ny * w
+
+
+def fmt(p):
+	return f"{p[0]:.1f},{p[1]:.1f}"
+
+
+def smooth_closed(pts):
+	n = len(pts)
+	d = [f"M{fmt(pts[0])}"]
+	for i in range(n):
+		p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+		c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+		c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+		d.append(f"C{fmt(c1)} {fmt(c2)} {fmt(p2)}")
+	return " ".join(d) + "Z"
+
+
+def body_outline(phase):
+	samples = [i / 22 for i in range(23)]
+	left = [body_point(s, 1, phase) for s in samples]
+	right = [body_point(s, -1, phase) for s in reversed(samples)]
+	# nudge the snout so it stays rounded instead of pointed
+	snout = spine(0, phase)[0]
+	return smooth_closed([(snout[0] + 1.5, snout[1])] + left[1:] + right[:-1])
+
+
+def blob(sc, vc, rs, rv, seed, phase, n=12):
 	rng = random.Random(seed)
-	body = ("M62,0 C62,-17 34,-23 4,-22 C-22,-21 -42,-12 -56,0 "
-			"C-42,12 -22,21 4,22 C34,23 62,17 62,0 Z")
-	spots = []
+	wobble = [(rng.uniform(0.1, 0.3), rng.uniform(0, 6.28)) for _ in range(2)]
+	pts = []
+	for k in range(n):
+		a = 2 * math.pi * k / n
+		r = 1 + wobble[0][0] * math.sin(2 * a + wobble[0][1]) + wobble[1][0] * math.sin(3 * a + wobble[1][1])
+		pts.append(body_point(sc + rs * r * math.cos(a), vc + rv * r * math.sin(a), phase))
+	return smooth_closed(pts)
+
+
+def frame_xy(origin, direction, side, u, w):
+	dx, dy = direction
+	px, py = -dy * side, dx * side
+	return origin[0] + dx * u + px * w, origin[1] + dy * u + py * w
+
+
+def rotate(v, ang):
+	c, s = math.cos(ang), math.sin(ang)
+	return v[0] * c - v[1] * s, v[0] * s + v[1] * c
+
+
+def fin(s_attach, side, length, width, spread, flap, phase, offset):
+	(px, py), (nx, ny), tan = spine(s_attach, phase)
+	hw = half_width(s_attach) * 0.8
+	origin = (px + nx * hw * side, py + ny * hw * side)
+	ang = math.radians(spread + flap * math.sin(phase + offset))
+	direction = rotate(tan, -ang * side)
+	outline, rays = [], []
+	n = 14
+	for k in range(n):
+		a = 2 * math.pi * k / n
+		u = length * (1 - math.cos(a)) / 2
+		w = width / 2 * math.sin(a) * (0.35 + 0.65 * (u / length) ** 0.7)
+		outline.append(frame_xy(origin, direction, -side, u, w))
+	for k in range(2, n // 2 - 1):
+		a = 2 * math.pi * k / n
+		u = length * (1 - math.cos(a)) / 2 * 0.95
+		for sign in (1, -1):
+			w = sign * width / 2 * math.sin(a) * (0.35 + 0.65 * (u / length) ** 0.7) * 0.9
+			rays.append(f"M{fmt(origin)}L{fmt(frame_xy(origin, direction, -side, u, w))}")
+	return smooth_closed(outline), "".join(rays)
+
+
+def tail_fin(phase):
+	(px, py), _, tan = spine(1.0, phase)
+	lag = 0.35 * math.sin(phase - 2 * math.pi * 1.05)
+	direction = rotate(tan, lag)
+	shape = [(0, -3), (6, -6.5), (16, -12), (27, -17), (36, -19), (33, -11), (24, -3),
+			 (22, 0), (24, 3), (33, 11), (36, 19), (27, 17), (16, 12), (6, 6.5), (0, 3)]
+	flutter = lambda u: 4.5 * (u / 36) ** 1.6 * math.sin(phase - 2 * math.pi * 1.3)
+	pts = [frame_xy((px, py), direction, 1, u, w + flutter(u)) for u, w in shape]
+	rays = "".join(
+		f"M{fmt((px, py))}L{fmt(frame_xy((px, py), direction, 1, u * 0.95, w * 0.95 + flutter(u)))}"
+		for u, w in [(27, -17), (36, -19), (30, -10), (22, -1), (22, 1), (30, 10), (36, 19), (27, 17)]
+	)
+	return smooth_closed(pts), rays
+
+
+def eye(side, phase):
+	c = body_point(0.085, 0.72 * side, phase)
+	return smooth_closed([(c[0] + 1.9 * math.cos(a), c[1] + 1.9 * math.sin(a))
+						  for a in (2 * math.pi * k / 8 for k in range(8))])
+
+
+def barbels(phase):
+	d = ""
+	for side in (1, -1):
+		a = body_point(0.025, 0.55 * side, phase)
+		_, (nx, ny), tan = spine(0.02, phase)
+		end = (a[0] - tan[0] * 5 + nx * side * 7, a[1] - tan[1] * 5 + ny * side * 7)
+		ctrl = (a[0] - tan[0] * 3 + nx * side * 2, a[1] - tan[1] * 3 + ny * side * 2)
+		d += f"M{fmt(a)}Q{fmt(ctrl)} {fmt(end)}"
+	return d
+
+
+def dorsal_line(phase):
+	pts = [spine(s / 10, phase)[0] for s in range(3, 9)]
+	return "M" + "L".join(fmt(p) for p in pts)
+
+
+def animated_path(frames, dur, **attrs):
+	attr = " ".join(f'{k.replace("_", "-")}="{v}"' for k, v in attrs.items())
+	values = ";".join(frames + [frames[0]])
+	return (f'<path d="{frames[0]}" {attr}><animate attributeName="d" dur="{dur}s" '
+			f'repeatCount="indefinite" values="{values}"/></path>')
+
+
+def koi_layers(colors, tail_dur, seed):
+	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
+	rng = random.Random(seed)
+	fin_tint = colors[0] if colors else "#e9d6bd"
+	fin_fill = "#f4ede3"
+
+	def anim(fn, **attrs):
+		return animated_path([fn(p) for p in phases], tail_dur, **attrs)
+
+	layers = []
+	# fins sit under the body
+	for side in (1, -1):
+		layers.append(anim(lambda p: fin(0.24, side, 22, 15, 55, 22, p, 1.2 * side)[0],
+						   fill=fin_fill, fill_opacity="0.42", stroke=fin_fill, stroke_opacity="0.5", stroke_width="0.6"))
+		layers.append(anim(lambda p: fin(0.24, side, 22, 15, 55, 22, p, 1.2 * side)[1],
+						   fill="none", stroke=fin_tint, stroke_opacity="0.55", stroke_width="0.5"))
+		layers.append(anim(lambda p: fin(0.6, side, 11, 8, 40, 12, p, 2.0)[0],
+						   fill=fin_fill, fill_opacity="0.42"))
+	layers.append(anim(lambda p: tail_fin(p)[0], fill=fin_fill, fill_opacity="0.45",
+					   stroke=fin_fill, stroke_opacity="0.55", stroke_width="0.6"))
+	layers.append(anim(lambda p: tail_fin(p)[1], fill="none", stroke=fin_tint,
+					   stroke_opacity="0.55", stroke_width="0.5"))
+
+	# body base + pattern + shading
+	layers.append('<use href="#koiBody" fill="' + BASE_COLOR + '"/>')
 	if colors:
-		n_spots = 3 + 2 * len(colors)
+		n_spots = 2 + 2 * len(colors)
 		for i in range(n_spots):
-			x = rng.uniform(-50, 55)
-			y = rng.uniform(-20, 20)
-			rx = rng.uniform(7, 18)
-			ry = rng.uniform(5, 12)
-			rot = rng.uniform(-40, 40)
 			color = colors[i % len(colors)]
-			spots.append(
-				f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
-				f'transform="rotate({rot:.0f} {x:.1f} {y:.1f})" fill="{color}" opacity="0.92"/>'
-			)
-	fin_color = colors[0] if colors else "#f3e6d6"
-	tail_color = colors[1 % len(colors)] if colors else "#efe0cc"
-
-	return f"""
-	<g transform="scale({scale:.3f})">
-	  <g>
-		<animateTransform attributeName="transform" type="scale" values="1 1;1.03 0.97;1 1"
-		  dur="3.2s" repeatCount="indefinite"/>
-		<!-- tail -->
-		<g transform="translate(-54,0)">
-		  <path d="M0,0 C-14,-6 -30,-26 -48,-30 C-40,-12 -40,12 -48,30 C-30,26 -14,6 0,0 Z"
-			fill="{tail_color}" opacity="0.85">
-			<animateTransform attributeName="transform" type="rotate" values="-18;18;-18"
-			  dur="{tail_dur}s" repeatCount="indefinite"/>
-		  </path>
-		</g>
-		<!-- pectoral fins -->
-		<g transform="translate(26,-18)">
-		  <ellipse cx="-6" cy="-8" rx="13" ry="6" fill="{fin_color}" opacity="0.7">
-			<animateTransform attributeName="transform" type="rotate" values="-25;15;-25"
-			  dur="{tail_dur * 1.4:.2f}s" repeatCount="indefinite"/>
-		  </ellipse>
-		</g>
-		<g transform="translate(26,18)">
-		  <ellipse cx="-6" cy="8" rx="13" ry="6" fill="{fin_color}" opacity="0.7">
-			<animateTransform attributeName="transform" type="rotate" values="25;-15;25"
-			  dur="{tail_dur * 1.4:.2f}s" repeatCount="indefinite"/>
-		  </ellipse>
-		</g>
-		<!-- body -->
-		<path d="{body}" fill="{BASE_COLOR}"/>
-		<g clip-path="url(#koiBody)">{''.join(spots)}</g>
-		<path d="{body}" fill="url(#sheen)"/>
-		<path d="M-40,0 L50,0" stroke="#000" stroke-opacity="0.08" stroke-width="3"/>
-		<!-- eyes & whiskers -->
-		<circle cx="50" cy="-9" r="2.6" fill="#111"/>
-		<circle cx="50" cy="9" r="2.6" fill="#111"/>
-		<path d="M60,-5 q8,-2 12,-9 M60,5 q8,2 12,9" stroke="#e9d9c2" stroke-width="1.4" fill="none"/>
-	  </g>
-	</g>"""
+			small = color == "#1c1c1e"
+			sc = 0.08 + 0.8 * (i + rng.uniform(0.2, 0.8)) / n_spots
+			vc = rng.uniform(-0.6, 0.6)
+			rs = rng.uniform(0.04, 0.07) if small else rng.uniform(0.07, 0.15)
+			rv = rng.uniform(0.25, 0.45) if small else rng.uniform(0.45, 0.9)
+			spot_seed = rng.random()
+			layers.append(anim(lambda p: blob(sc, vc, rs, rv, spot_seed, p), fill=color, fill_opacity="0.93"))
+	layers.append('<use href="#koiBody" fill="url(#scales)"/>')
+	layers.append('<use href="#koiBody" fill="url(#koiShade)"/>')
+	layers.append(anim(dorsal_line, fill="none", stroke="#000", stroke_opacity="0.12", stroke_width="2.2",
+					   stroke_linecap="round"))
+	for side in (1, -1):
+		layers.append(anim(lambda p: eye(side, p), fill="#0b0b0d"))
+	layers.append(anim(barbels, fill="none", stroke="#eadbc4", stroke_width="1.1", stroke_linecap="round"))
+	return "\n      ".join(layers)
 
 
-def build_svg(commits, active_days, streak, user):
-	scale, n_colors, swim_dur, level, growth, frequency = compute_traits(commits, active_days, streak)
+# --------------------------------------------------------------------------- svg
+
+def build_svg(weeks, commits, total_contribs, user):
+	active_days, streak = activity(weeks)
+	scale, n_colors, swim_dur, tail_dur, level, _ = compute_traits(commits, active_days, streak)
 	colors = PALETTE[:n_colors]
-	tail_dur = round(1.4 - 0.6 * frequency, 2)
-	body = ("M62,0 C62,-17 34,-23 4,-22 C-22,-21 -42,-12 -56,0 "
-			"C-42,12 -22,21 4,22 C34,23 62,17 62,0 Z")
+	cols = len(weeks)
+	grid_w = cols * STEP - GAP
+	grid_h = 7 * STEP - GAP
+	width = GRID_X + grid_w + 24
+	box_bottom = GRID_Y + grid_h + 40
+	height = box_bottom + 34
 
+	# contribution cells + ripples on active days
 	rng = random.Random(user)
-	ripples = []
-	for i in range(6):
-		cx, cy = rng.uniform(60, WIDTH - 60), rng.uniform(40, HEIGHT - 60)
-		begin = rng.uniform(0, 6)
-		ripples.append(
-			f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="2" fill="none" stroke="#bfe6ff" stroke-width="1.5">'
-			f'<animate attributeName="r" values="2;34" dur="6s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-			f'<animate attributeName="opacity" values="0.6;0" dur="6s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-			f"</circle>"
-		)
-	bubbles = []
-	for i in range(10):
-		x = rng.uniform(20, WIDTH - 20)
-		dur = rng.uniform(6, 12)
-		begin = rng.uniform(0, 10)
-		bubbles.append(
-			f'<circle cx="{x:.0f}" cy="{HEIGHT + 10}" r="{rng.uniform(1.5, 3.5):.1f}" fill="#d8f1ff" opacity="0.35">'
-			f'<animate attributeName="cy" values="{HEIGHT + 10};-10" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-			f"</circle>"
-		)
-	pads = []
-	for cx, cy, r, rot in [(70, 60, 30, 20), (780, 230, 36, 200), (720, 50, 22, 110), (120, 250, 26, 300)]:
-		pads.append(
-			f'<g transform="translate({cx},{cy}) rotate({rot})">'
-			f'<path d="M0,0 L{r},-6 A{r},{r} 0 1,1 {r},6 Z" fill="#3f8f4f" opacity="0.9"/>'
-			f'<path d="M0,0 L{r * 0.7:.0f},0" stroke="#2c6b3a" stroke-width="1.2"/>'
-			f'<animateTransform attributeName="transform" type="rotate" additive="sum" values="0;6;0;-6;0" '
-			f'dur="14s" repeatCount="indefinite"/></g>'
-		)
+	cells, ripples = [], []
+	for c, week in enumerate(weeks):
+		for day in week:
+			x, y = GRID_X + c * STEP, GRID_Y + day["weekday"] * STEP
+			color = LEVEL_COLORS.get(day["contributionLevel"], LEVEL_COLORS["NONE"])
+			cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>')
+			if day["contributionCount"] > 0:
+				begin = rng.uniform(0, 8)
+				ripples.append(
+					f'<circle cx="{x + CELL / 2}" cy="{y + CELL / 2}" r="4" fill="none" stroke="{color}" stroke-width="1.2">'
+					f'<animate attributeName="r" values="4;22" dur="5s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
+					f'<animate attributeName="opacity" values="0.7;0" dur="5s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
+					"</circle>")
 
-	swim_path = ("M420,150 C560,40 780,60 760,150 C740,240 560,260 420,150 "
-				 "C280,40 100,60 80,150 C60,240 280,260 420,150 Z")
-	caption = (f"Lv.{level} koi  ·  {commits} commits this year  ·  "
-			   f"{active_days}/30 active days  ·  {streak}-day streak  ·  {len(colors)}/{len(PALETTE)} colors")
+	# month labels like GitHub's (skip one that would collide with the next)
+	labels, prev = [], None
+	for c, week in enumerate(weeks):
+		m = dt.date.fromisoformat(week[0]["date"]).month
+		if m != prev:
+			labels.append((c, dt.date(2000, m, 1).strftime("%b")))
+			prev = m
+	labels = [lab for i, lab in enumerate(labels) if i + 1 >= len(labels) or labels[i + 1][0] - lab[0] >= 3]
+	month_text = "".join(f'<text x="{GRID_X + c * STEP}" y="{GRID_Y - 10}">{name}</text>' for c, name in labels)
+	day_text = "".join(f'<text x="{GRID_X - 36}" y="{GRID_Y + r * STEP + 10}">{name}</text>'
+					   for r, name in [(1, "Mon"), (3, "Wed"), (5, "Fri")])
+
+	legend_x = GRID_X + grid_w - 5 * STEP - 30
+	legend_y = GRID_Y + grid_h + 16
+	legend = (f'<text class="muted" x="{legend_x - 8}" y="{legend_y + 10}" text-anchor="end">Less</text>'
+			  + "".join(f'<rect x="{legend_x + i * STEP}" y="{legend_y}" width="{CELL}" height="{CELL}" rx="2" fill="{col}"/>'
+						for i, col in enumerate(LEVEL_COLORS.values()))
+			  + f'<text class="muted" x="{legend_x + 5 * STEP + 4}" y="{legend_y + 10}">More</text>')
+
+	# swim path: lanes across the grid with U-turns at each end
+	xl, xr = GRID_X + 70, GRID_X + grid_w - 70
+	top, bot = GRID_Y + grid_h * 0.27, GRID_Y + grid_h * 0.73
+	seg = (xr - xl) / 4
+	swim = [f"M{xl:.0f},{top:.0f}"]
+	for i in range(4):
+		x0, x1 = xl + i * seg, xl + (i + 1) * seg
+		dy = 9 if i % 2 == 0 else -9
+		swim.append(f"C{x0 + seg / 3:.0f},{top - dy:.0f} {x1 - seg / 3:.0f},{top + dy:.0f} {x1:.0f},{top:.0f}")
+	swim.append(f"C{xr + 55:.0f},{top:.0f} {xr + 55:.0f},{bot:.0f} {xr:.0f},{bot:.0f}")
+	for i in range(4):
+		x0, x1 = xr - i * seg, xr - (i + 1) * seg
+		dy = 9 if i % 2 == 0 else -9
+		swim.append(f"C{x0 - seg / 3:.0f},{bot + dy:.0f} {x1 + seg / 3:.0f},{bot - dy:.0f} {x1:.0f},{bot:.0f}")
+	swim.append(f"C{xl - 55:.0f},{bot:.0f} {xl - 55:.0f},{top:.0f} {xl:.0f},{top:.0f}Z")
+	swim_path = " ".join(swim)
+
+	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
+	body_frames = [body_outline(p) for p in phases]
+	body_values = ";".join(body_frames + [body_frames[0]])
+
+	caption = (f"Lv.{level} koi  ·  {commits} commits this year  ·  {active_days}/30 active days  ·  "
+			   f"{streak}-day streak  ·  {len(colors)}/{len(PALETTE)} colors")
 	updated = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+	motion = f'<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>'
 
-	return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT + 40}" width="{WIDTH}" height="{HEIGHT + 40}" role="img" aria-label="Koi pond: {caption}">
+	return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Koi pond over contribution graph: {caption}">
   <defs>
-	<linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-	  <stop offset="0" stop-color="#0d3b66"/>
-	  <stop offset="1" stop-color="#06203a"/>
-	</linearGradient>
-	<radialGradient id="light" cx="0.3" cy="0.2" r="0.8">
-	  <stop offset="0" stop-color="#5fb3ff" stop-opacity="0.35"/>
-	  <stop offset="1" stop-color="#5fb3ff" stop-opacity="0"/>
+	<path id="koiBody" d="{body_frames[0]}">
+	  <animate attributeName="d" dur="{tail_dur}s" repeatCount="indefinite" values="{body_values}"/>
+	</path>
+	<radialGradient id="koiShade" cx="0.5" cy="0.5" r="0.62">
+	  <stop offset="0" stop-color="#fff" stop-opacity="0.18"/>
+	  <stop offset="0.6" stop-color="#fff" stop-opacity="0"/>
+	  <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
 	</radialGradient>
-	<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-	  <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
-	  <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
-	  <stop offset="1" stop-color="#000" stop-opacity="0.15"/>
-	</linearGradient>
-	<clipPath id="koiBody"><path d="{body}"/></clipPath>
-	<clipPath id="pond"><rect width="{WIDTH}" height="{HEIGHT}" rx="18"/></clipPath>
-	<filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
-	  <feGaussianBlur stdDeviation="5"/>
-	</filter>
+	<pattern id="scales" width="5" height="4" patternUnits="userSpaceOnUse">
+	  <path d="M0,4 A2.5,2.5 0 0 1 5,4" fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="0.5"/>
+	</pattern>
+	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+	<clipPath id="grid"><rect x="{GRID_X - 6}" y="{GRID_Y - 6}" width="{grid_w + 12}" height="{grid_h + 12}"/></clipPath>
   </defs>
-  <g clip-path="url(#pond)">
-	<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#water)"/>
-	<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#light)">
-	  <animate attributeName="opacity" values="0.6;1;0.6" dur="8s" repeatCount="indefinite"/>
-	</rect>
-	{''.join(bubbles)}
+  <style>text {{ font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; fill: {TEXT}; }} .muted {{ fill: {MUTED}; }}</style>
+  <rect width="{width}" height="{height}" fill="{BG}"/>
+  <text x="12" y="22" style="font-size:16px">{total_contribs} contributions in the last year</text>
+  <rect x="12.5" y="34.5" width="{width - 25}" height="{box_bottom - 34}" rx="6" fill="none" stroke="{BORDER}"/>
+  <g>{month_text}{day_text}</g>
+  <g>{''.join(cells)}</g>
+  <g clip-path="url(#grid)">
 	{''.join(ripples)}
-	<!-- shadow -->
-	<g opacity="0.35" filter="url(#shadow)">
-	  <g>
-		<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>
-		<g transform="translate(8,12) scale({scale:.3f})"><path d="{body}" fill="#000"/></g>
+	<g transform="translate(7,10)" opacity="0.45" filter="url(#blur)">
+	  <g>{motion}<g transform="scale({scale:.3f})"><use href="#koiBody" fill="#000"/></g></g>
+	</g>
+	<g>{motion}
+	  <g transform="scale({scale:.3f})">
+	  {koi_layers(colors, tail_dur, user)}
 	  </g>
 	</g>
-	<!-- koi -->
-	<g>
-	  <animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>
-	  {koi_svg(scale, colors, user, tail_dur)}
-	</g>
-	{''.join(pads)}
   </g>
-  <text x="{WIDTH / 2}" y="{HEIGHT + 26}" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
-	font-size="13" fill="#8b949e">{caption}  ·  updated {updated}</text>
+  <g class="muted">{legend}</g>
+  <text x="{width / 2}" y="{height - 12}" text-anchor="middle" class="muted">{caption}  ·  updated {updated}</text>
 </svg>
 """
 
@@ -247,18 +438,20 @@ def main():
 	args = p.parse_args()
 
 	if args.demo_commits is not None:
-		commits, active_days, streak = args.demo_commits, args.demo_active_days, args.demo_streak
+		weeks = demo_weeks(args.demo_active_days)
+		commits = args.demo_commits
+		total = sum(d["contributionCount"] for w in weeks for d in w)
 	else:
 		token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
 		if not token:
 			sys.exit("GH_TOKEN/GITHUB_TOKEN is required (or use --demo-commits).")
-		commits, active_days, streak = fetch_stats(args.user, token)
+		weeks, commits, total = fetch_stats(args.user, token)
 
-	svg = build_svg(commits, active_days, streak, args.user)
+	svg = build_svg(weeks, commits, total, args.user)
 	os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
 	with open(args.out, "w", encoding="utf-8", newline="\n") as f:
 		f.write(svg)
-	print(f"Wrote {args.out}: commits={commits} active_days={active_days} streak={streak}")
+	print(f"Wrote {args.out} ({len(svg) // 1024} KB): commits={commits} contributions={total}")
 
 
 if __name__ == "__main__":

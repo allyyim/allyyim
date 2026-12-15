@@ -76,6 +76,6 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 
 <img src="./assets/koi.svg" alt="A koi fish that grows and gains color with my GitHub activity" width="100%"/>
 
-<sub>My koi is fed by commits — it <b>grows</b> with the number of commits I make and gains <b>more colors</b> the more frequently I commit. Refreshed every 6 hours.</sub>
+<sub>My koi swims across my contribution graph and is fed by commits — it
 
 </div>
