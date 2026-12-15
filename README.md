@@ -14,7 +14,8 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 
 ⚙️ **Distributed Systems** — designing scalable, resilient services  
 ☁️ **Cloud Infrastructure** — building on Azure with Infrastructure as Code  
-🏛️ **System Architecture** — untangling complexity into elegant solutions
+🏛️ **System Architecture** — untangling complexity into elegant solutions  
+🔭 **Observability** — making systems transparent with metrics, logs, and traces
 
 ---
 
