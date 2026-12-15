@@ -323,6 +323,28 @@ def koi_layers(colors, tail_dur, seed):
 
 # --------------------------------------------------------------------------- svg
 
+def water_ripple(cx, cy, r0, rmax, begin, life, cycle, rings, crest, strength=0.6):
+	"""Concentric rings with a bright crest and dark trough that ease out and thin as they fade."""
+	f = min(life / cycle, 0.999)
+	ease = 'calcMode="spline" keySplines="0.1 0.65 0.3 1;0 0 1 1"'
+	timing = f'keyTimes="0;{f:.4f};1" dur="{cycle}s" repeatCount="indefinite"'
+	out = []
+	for k in range(rings):
+		b = begin + k * life * 0.2
+		rm = rmax * (1 - 0.2 * k)
+		op = strength * (1 - 0.3 * k)
+		layers = [(crest, 0.0, op, 1.6)]
+		if k == 0:
+			layers.append(("#020814", -1.8, op * 0.6, 1.4))
+		for color, dr, o, w in layers:
+			out.append(
+				f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="0" fill="none" stroke="{color}" opacity="0">'
+				f'<animate attributeName="r" values="{max(r0 + dr, 0.5):.1f};{rm + dr:.1f};{rm + dr:.1f}" {ease} {timing} begin="{b:.2f}s"/>'
+				f'<animate attributeName="opacity" values="{o:.2f};0;0" {timing} begin="{b:.2f}s"/>'
+				f'<animate attributeName="stroke-width" values="{w};0.3;0.3" {timing} begin="{b:.2f}s"/></circle>')
+	return "".join(out)
+
+
 def build_svg(weeks, commits, total_contribs, user):
 	active_days, streak = activity(weeks)
 	scale, n_colors, swim_dur, tail_dur, level, tier = compute_traits(total_contribs, active_days, streak)
@@ -343,12 +365,7 @@ def build_svg(weeks, commits, total_contribs, user):
 			color = LEVEL_COLORS.get(day["contributionLevel"], LEVEL_COLORS["NONE"])
 			cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>')
 			if day["contributionCount"] > 0:
-				begin = rng.uniform(0, 8)
-				ripples.append(
-					f'<circle cx="{x + CELL / 2}" cy="{y + CELL / 2}" r="4" fill="none" stroke="{color}" stroke-width="1.2">'
-					f'<animate attributeName="r" values="4;22" dur="5s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-					f'<animate attributeName="opacity" values="0.7;0" dur="5s" begin="{begin:.1f}s" repeatCount="indefinite"/>'
-					"</circle>")
+				ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 3, 20, rng.uniform(0, 9), 3.6, 9, 2, color, 0.7))
 
 	# month labels like GitHub's (skip one that would collide with the next)
 	labels, prev = [], None
@@ -401,7 +418,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	cum = [0.0]
 	for a, b in zip(pts, pts[1:]):
 		cum.append(cum[-1] + math.dist(a, b))
-	n_wake = int(swim_dur / 0.7)
+	n_wake = int(swim_dur / 1.2)
 	wake, j = [], 0
 	for i in range(n_wake):
 		target = cum[-1] * i / n_wake
@@ -409,15 +426,7 @@ def build_svg(weeks, commits, total_contribs, user):
 			j += 1
 		x, y = pts[j]
 		begin = swim_dur * i / n_wake
-		life = 2.6 / swim_dur
-		for rr, delay in ((28, 0), (18, 0.35)):
-			b = begin + delay
-			wake.append(
-				f'<circle cx="{x:.1f}" cy="{y:.1f}" r="0" fill="none" stroke="#a8ecff" stroke-width="1.1" opacity="0">'
-				f'<animate attributeName="r" values="{6 * scale:.1f};{rr * scale:.1f};{rr * scale:.1f}" keyTimes="0;{life:.4f};1" '
-				f'dur="{swim_dur}s" begin="{b:.2f}s" repeatCount="indefinite"/>'
-				f'<animate attributeName="opacity" values="0.55;0;0" keyTimes="0;{life:.4f};1" '
-				f'dur="{swim_dur}s" begin="{b:.2f}s" repeatCount="indefinite"/></circle>')
+		wake.append(water_ripple(x, y, 8 * scale, 34 * scale, begin, 3.2, swim_dur, 3, "#bdf3ff", 0.55))
 
 	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
 	body_frames = [body_outline(p) for p in phases]
@@ -442,6 +451,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	  <path d="M0,4 A2.5,2.5 0 0 1 5,4" fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="0.5"/>
 	</pattern>
 	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+	<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.6"/></filter>
 	<clipPath id="pond"><rect x="13" y="{BOX_TOP + 1}" width="{width - 26}" height="{box_bottom - BOX_TOP - 1}" rx="6"/></clipPath>
 	<radialGradient id="water" cx="0.5" cy="0.5" r="0.75">
 	  <stop offset="0" stop-color="#12305a"/>
@@ -458,8 +468,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <g>{''.join(cells)}</g>
   <g class="muted">{legend}</g>
   <g clip-path="url(#pond)">
-	{''.join(ripples)}
-	{''.join(wake)}
+	<g filter="url(#soft)">{''.join(ripples)}{''.join(wake)}</g>
 	<g transform="translate(7,10)" opacity="0.45" filter="url(#blur)">
 	  <g>{motion}<g transform="scale({scale:.3f})"><use href="#koiBody" fill="#000"/></g></g>
 	</g>
