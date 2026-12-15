@@ -2,8 +2,8 @@
 
 <div align="center">
   
-**Software Engineer @ Microsoft** | Building distributed systems & cloud infrastructure
-  
+**Software Engineer @ Microsoft** | Observability & Azure cloud infrastructure
+
 </div>
 
 ---
@@ -12,10 +12,10 @@
 
 I love **solving messy problems**, **building from scratch**, and **making complicated systems feel simple**.
 
-⚙️ **Distributed Systems** — designing scalable, resilient services  
-☁️ **Cloud Infrastructure** — building on Azure with Infrastructure as Code  
-🏛️ **System Architecture** — untangling complexity into elegant solutions  
-🔭 **Observability** — making systems transparent with metrics, logs, and traces
+🔭 **Observability** — instrumenting services with metrics, logs, traces, and alerts so issues surface before customers notice  
+☁️ **Azure Cloud** — shipping repeatable deployments with Infrastructure as Code (Bicep/ARM) and CI/CD pipelines  
+🔐 **Identity & Access** — securing resources with Azure RBAC, Entra ID (IAM), managed identities, and least-privilege design  
+⚙️ **Distributed Systems** — designing scalable, resilient services and untangling architectural complexity
 
 ---
 

@@ -114,8 +114,9 @@ def compute_traits(contributions, active_days, streak):
 	# Koi grows one distinct size tier per 25 contributions (max tier 10 at 250+).
 	tier = min(SIZE_TIERS, contributions // 25)
 	growth = tier / SIZE_TIERS
-	scale = 0.3 + 0.06 * tier
-	frequency = min(1.0, 0.75 * (active_days / 30) + 0.25 * min(streak, 30) / 30)
+	scale = 0.5 + 0.042 * tier
+	# sqrt curve so regular (not daily) committers still get a colorful koi
+	frequency = min(1.0, math.sqrt(0.75 * (active_days / 30) + 0.25 * min(streak, 30) / 30))
 	n_colors = round(frequency * len(PALETTE))
 	swim_dur = round(75 - 30 * frequency, 1)
 	tail_dur = round(1.9 - 0.7 * frequency, 2)
