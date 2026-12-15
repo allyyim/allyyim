@@ -1,10 +1,11 @@
-# 👋 Hey, I'm Alison
-
 <div align="center">
 
-**Software Engineer @ Microsoft** | Observability & Azure cloud infrastructure
+# Hey, I'm Alison 👋
 
-✨ *Turning chaos into architecture* ✨
+**Software Engineer @ Microsoft** · Observability & Azure
+
+<i>I solve messy problems and make complicated systems feel simple.</i><br/>
+✨ <i>Turning chaos into architecture</i> ✨
 
 </div>
 
@@ -12,36 +13,12 @@
 
 ## 🎯 What I Do
 
-<p align="center"><i>I love solving messy problems, building from scratch, and making complicated systems feel simple.</i></p>
-
-<table>
+<table align="center">
 <tr>
-<td width="50%" valign="top">
-
-<b>🔭 Observability</b><br/>
-Metrics, logs, traces, and alerts that surface issues before customers notice.
-
-</td>
-<td width="50%" valign="top">
-
-<b>☁️ Azure Cloud</b><br/>
-Repeatable deployments with Infrastructure as Code (Bicep/ARM) and CI/CD pipelines.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<b>🔐 Identity & Access</b><br/>
-Azure RBAC, Entra ID (IAM), managed identities, and least-privilege by design.
-
-</td>
-<td width="50%" valign="top">
-
-<b>⚙️ Distributed Systems</b><br/>
-Scalable, resilient services — and untangling the architecture behind them.
-
-</td>
+<td align="center" width="25%">🔭<br/><b>Observability</b><br/><sub>Metrics · logs · traces · alerts</sub></td>
+<td align="center" width="25%">☁️<br/><b>Azure Cloud</b><br/><sub>IaC (Bicep/ARM) · CI/CD deployments</sub></td>
+<td align="center" width="25%">🔐<br/><b>Identity &amp; Access</b><br/><sub>RBAC · Entra ID · managed identities</sub></td>
+<td align="center" width="25%">⚙️<br/><b>Distributed Systems</b><br/><sub>Scalable · resilient · simple</sub></td>
 </tr>
 </table>
 
