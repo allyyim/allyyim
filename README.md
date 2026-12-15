@@ -10,12 +10,11 @@
 
 ## 🎯 What I Do
 
-I love **solving messy problems**, **building from scratch**, and **making complicated systems feel simple**. I spend my time:
+I love **solving messy problems**, **building from scratch**, and **making complicated systems feel simple**.
 
-🏗️ Designing scalable, distributed systems  
-☁️ Building cloud infrastructure  
-🧩 Finding elegant solutions to complex challenges  
-📉 Untangling architectural complexity
+⚙️ **Distributed Systems** — designing scalable, resilient services  
+☁️ **Cloud Infrastructure** — building on Azure with Infrastructure as Code  
+🏛️ **System Architecture** — untangling complexity into elegant solutions
 
 ---
 
@@ -37,12 +36,6 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 ![Git](https://img.shields.io/badge/Git-E34C26?style=for-the-badge&logo=git&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell)
 ![Azure](https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=windowsazure&logoColor=white)
-
-### Specialties
-⚙️ Distributed Systems  
-☁️ Cloud Infrastructure  
-🏛️ System Architecture  
-🔧 Infrastructure as Code
 
 </div>
 
