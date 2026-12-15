@@ -18,13 +18,13 @@
 <tr>
 <td width="50%" valign="top">
 
-### 🔭 Observability
+<b>🔭 Observability</b><br/>
 Metrics, logs, traces, and alerts that surface issues before customers notice.
 
 </td>
 <td width="50%" valign="top">
 
-### ☁️ Azure Cloud
+<b>☁️ Azure Cloud</b><br/>
 Repeatable deployments with Infrastructure as Code (Bicep/ARM) and CI/CD pipelines.
 
 </td>
@@ -32,13 +32,13 @@ Repeatable deployments with Infrastructure as Code (Bicep/ARM) and CI/CD pipelin
 <tr>
 <td width="50%" valign="top">
 
-### 🔐 Identity & Access
+<b>🔐 Identity & Access</b><br/>
 Azure RBAC, Entra ID (IAM), managed identities, and least-privilege by design.
 
 </td>
 <td width="50%" valign="top">
 
-### ⚙️ Distributed Systems
+<b>⚙️ Distributed Systems</b><br/>
 Scalable, resilient services — and untangling the architecture behind them.
 
 </td>
@@ -51,18 +51,9 @@ Scalable, resilient services — and untangling the architecture behind them.
 
 <div align="center">
 
-![C#](https://img.shields.io/badge/C%23-9B4993?style=for-the-badge&logo=csharp&logoColor=white)
-![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=black)
-![Java](https://img.shields.io/badge/Java-FF6B35?style=for-the-badge&logo=java&logoColor=white)
-![C/C++](https://img.shields.io/badge/C%2FC%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)
-![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![HTML](https://img.shields.io/badge/HTML-E34C26?style=for-the-badge&logo=html5&logoColor=white)
-![Git](https://img.shields.io/badge/Git-E34C26?style=for-the-badge&logo=git&logoColor=white)
-![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell)
-![Azure](https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=windowsazure&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-9B4993?style=for-the-badge&logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white) ![Python](https://img.shields.io/badge/Python-FFD43B?style=for-the-badge&logo=python&logoColor=black) ![Java](https://img.shields.io/badge/Java-FF6B35?style=for-the-badge&logo=java&logoColor=white) ![C/C++](https://img.shields.io/badge/C%2FC%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+<br/>
+![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black) ![HTML](https://img.shields.io/badge/HTML-E34C26?style=for-the-badge&logo=html5&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white) ![Git](https://img.shields.io/badge/Git-E34C26?style=for-the-badge&logo=git&logoColor=white) ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell) ![Azure](https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=windowsazure&logoColor=white)
 
 </div>
 
