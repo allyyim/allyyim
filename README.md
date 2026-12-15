@@ -45,11 +45,7 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 
 <div align="center">
 
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)](https://github.com/allyyim)
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-0078D4?style=for-the-badge)](https://portfolio-tau-flax-76.vercel.app/)
-
-[![Email](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:alisonyim3@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)](https://github.com/allyyim) [![Portfolio](https://img.shields.io/badge/Portfolio-0078D4?style=for-the-badge)](https://portfolio-tau-flax-76.vercel.app/) [![Email](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:alisonyim3@gmail.com)
 
 </div>
 
@@ -69,6 +65,6 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 
 <img src="./assets/koi.svg" alt="A koi fish that grows and gains color with my GitHub activity" width="100%"/>
 
-<sub>My koi swims across my contribution graph and is fed by commits — it
+<sub>My koi swims across my contribution graph — it <b>grows a size every 25 contributions</b> and gains <b>more colors</b> the more frequently I commit. Refreshed every 6 hours.</sub>
 
 </div>

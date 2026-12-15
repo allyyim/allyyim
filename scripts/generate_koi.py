@@ -1,6 +1,6 @@
 """Generate an animated koi swimming over a GitHub-style contribution grid.
 
-The koi grows with total commits over the past year and gains more colors the
+The koi grows one size tier per 25 contributions over the past year and gains more colors the
 more frequently you commit (active days in the last 30 days + current streak).
 
 Usage:
@@ -36,20 +36,21 @@ query($login: String!) {
 PALETTE = ["#e8461e", "#1c1c1e", "#f2b632", "#ff7f27", "#b3121f", "#9fb7c9", "#4a7ba6"]
 BASE_COLOR = "#f8f3ea"
 
-# GitHub dark-theme contribution colors.
+# Pond palette: deep navy water to bright aqua teal.
 LEVEL_COLORS = {
-	"NONE": "#161b22",
-	"FIRST_QUARTILE": "#0e4429",
-	"SECOND_QUARTILE": "#006d32",
-	"THIRD_QUARTILE": "#26a641",
-	"FOURTH_QUARTILE": "#39d353",
+	"NONE": "#112240",
+	"FIRST_QUARTILE": "#0f4c6b",
+	"SECOND_QUARTILE": "#0e7c86",
+	"THIRD_QUARTILE": "#1fb5ad",
+	"FOURTH_QUARTILE": "#5ef2e0",
 }
-BG, BORDER, TEXT, MUTED = "#0d1117", "#30363d", "#e6edf3", "#8b949e"
+BG, BORDER, TEXT, MUTED = "#0a1628", "#1d3a5c", "#e6f1ff", "#8fb3d1"
 
 CELL, GAP = 13, 3
 STEP = CELL + GAP
 GRID_X, GRID_Y = 52, 74
 FRAMES = 10
+SIZE_TIERS = 10
 
 
 # --------------------------------------------------------------------------- data
@@ -109,15 +110,17 @@ def activity(weeks):
 	return active_days, streak
 
 
-def compute_traits(commits, active_days, streak):
-	growth = min(1.0, math.log10(commits + 1) / math.log10(2001))
-	scale = 0.38 + 0.47 * growth  # tiny fry -> big koi at ~2000 commits/year
+def compute_traits(contributions, active_days, streak):
+	# Koi grows one distinct size tier per 25 contributions (max tier 10 at 250+).
+	tier = min(SIZE_TIERS, contributions // 25)
+	growth = tier / SIZE_TIERS
+	scale = 0.3 + 0.06 * tier
 	frequency = min(1.0, 0.75 * (active_days / 30) + 0.25 * min(streak, 30) / 30)
 	n_colors = round(frequency * len(PALETTE))
 	swim_dur = round(75 - 30 * frequency, 1)
 	tail_dur = round(1.9 - 0.7 * frequency, 2)
 	level = 1 + round(growth * 4 + frequency * 5)
-	return scale, n_colors, swim_dur, tail_dur, level, frequency
+	return scale, n_colors, swim_dur, tail_dur, level, tier
 
 
 # --------------------------------------------------------------------------- koi geometry
@@ -319,7 +322,7 @@ def koi_layers(colors, tail_dur, seed):
 
 def build_svg(weeks, commits, total_contribs, user):
 	active_days, streak = activity(weeks)
-	scale, n_colors, swim_dur, tail_dur, level, _ = compute_traits(commits, active_days, streak)
+	scale, n_colors, swim_dur, tail_dur, level, tier = compute_traits(total_contribs, active_days, streak)
 	colors = PALETTE[:n_colors]
 	cols = len(weeks)
 	grid_w = cols * STEP - GAP
@@ -384,7 +387,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	body_frames = [body_outline(p) for p in phases]
 	body_values = ";".join(body_frames + [body_frames[0]])
 
-	caption = (f"Lv.{level} koi  ·  {commits} commits this year  ·  {active_days}/30 active days  ·  "
+	caption = (f"Lv.{level} koi  ·  size {tier}/{SIZE_TIERS}  ·  {commits} commits this year  ·  {active_days}/30 active days  ·  "
 			   f"{streak}-day streak  ·  {len(colors)}/{len(PALETTE)} colors")
 	updated = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 	motion = f'<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>'
