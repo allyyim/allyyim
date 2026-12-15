@@ -1,6 +1,6 @@
 <div align="center">
 
-# Hey, I'm Alison 👋
+<img src="./assets/header.svg" alt="Hey, I'm Alison 👋" height="64"/>
 
 **Software Engineer @ Microsoft** · Observability & Azure
 
