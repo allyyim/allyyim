@@ -48,7 +48,9 @@ BG, BORDER, TEXT, MUTED = "#0a1628", "#1d3a5c", "#e6f1ff", "#8fb3d1"
 
 CELL, GAP = 13, 3
 STEP = CELL + GAP
-GRID_X, GRID_Y = 52, 74
+BOX_TOP = 34
+POND_PAD = 44  # open water above/below the grid so a big koi has room to swim
+GRID_X, GRID_Y = 52, BOX_TOP + POND_PAD + 40
 FRAMES = 10
 SIZE_TIERS = 10
 
@@ -114,7 +116,7 @@ def compute_traits(contributions, active_days, streak):
 	# Koi grows one distinct size tier per 25 contributions (max tier 10 at 250+).
 	tier = min(SIZE_TIERS, contributions // 25)
 	growth = tier / SIZE_TIERS
-	scale = 0.5 + 0.042 * tier
+	scale = 0.75 + 0.05 * tier
 	# sqrt curve so regular (not daily) committers still get a colorful koi
 	frequency = min(1.0, math.sqrt(0.75 * (active_days / 30) + 0.25 * min(streak, 30) / 30))
 	n_colors = round(frequency * len(PALETTE))
@@ -329,7 +331,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	grid_w = cols * STEP - GAP
 	grid_h = 7 * STEP - GAP
 	width = GRID_X + grid_w + 24
-	box_bottom = GRID_Y + grid_h + 40
+	box_bottom = GRID_Y + grid_h + 40 + POND_PAD
 	height = box_bottom + 34
 
 	# contribution cells + ripples on active days
@@ -368,20 +370,21 @@ def build_svg(weeks, commits, total_contribs, user):
 			  + f'<text class="muted" x="{legend_x + 5 * STEP + 4}" y="{legend_y + 10}">More</text>')
 
 	# swim path: lanes across the grid with U-turns at each end
-	xl, xr = GRID_X + 70, GRID_X + grid_w - 70
-	top, bot = GRID_Y + grid_h * 0.27, GRID_Y + grid_h * 0.73
+	top, bot = BOX_TOP + 54, box_bottom - 54
+	turn = (bot - top) * 0.66
+	xl, xr = 30 + turn, width - 30 - turn
 	seg = (xr - xl) / 4
 	swim = [f"M{xl:.0f},{top:.0f}"]
 	for i in range(4):
 		x0, x1 = xl + i * seg, xl + (i + 1) * seg
-		dy = 9 if i % 2 == 0 else -9
+		dy = 12 if i % 2 == 0 else -12
 		swim.append(f"C{x0 + seg / 3:.0f},{top - dy:.0f} {x1 - seg / 3:.0f},{top + dy:.0f} {x1:.0f},{top:.0f}")
-	swim.append(f"C{xr + 55:.0f},{top:.0f} {xr + 55:.0f},{bot:.0f} {xr:.0f},{bot:.0f}")
+	swim.append(f"C{xr + turn:.0f},{top:.0f} {xr + turn:.0f},{bot:.0f} {xr:.0f},{bot:.0f}")
 	for i in range(4):
 		x0, x1 = xr - i * seg, xr - (i + 1) * seg
-		dy = 9 if i % 2 == 0 else -9
+		dy = 12 if i % 2 == 0 else -12
 		swim.append(f"C{x0 - seg / 3:.0f},{bot + dy:.0f} {x1 + seg / 3:.0f},{bot - dy:.0f} {x1:.0f},{bot:.0f}")
-	swim.append(f"C{xl - 55:.0f},{bot:.0f} {xl - 55:.0f},{top:.0f} {xl:.0f},{top:.0f}Z")
+	swim.append(f"C{xl - turn:.0f},{bot:.0f} {xl - turn:.0f},{top:.0f} {xl:.0f},{top:.0f}Z")
 	swim_path = " ".join(swim)
 
 	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
@@ -407,15 +410,22 @@ def build_svg(weeks, commits, total_contribs, user):
 	  <path d="M0,4 A2.5,2.5 0 0 1 5,4" fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="0.5"/>
 	</pattern>
 	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-	<clipPath id="grid"><rect x="{GRID_X - 6}" y="{GRID_Y - 6}" width="{grid_w + 12}" height="{grid_h + 12}"/></clipPath>
+	<clipPath id="pond"><rect x="13" y="{BOX_TOP + 1}" width="{width - 26}" height="{box_bottom - BOX_TOP - 1}" rx="6"/></clipPath>
+	<radialGradient id="water" cx="0.5" cy="0.5" r="0.75">
+	  <stop offset="0" stop-color="#12305a"/>
+	  <stop offset="1" stop-color="{BG}"/>
+	</radialGradient>
   </defs>
   <style>text {{ font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; fill: {TEXT}; }} .muted {{ fill: {MUTED}; }}</style>
   <rect width="{width}" height="{height}" fill="{BG}"/>
   <text x="12" y="22" style="font-size:16px">{total_contribs} contributions in the last year</text>
-  <rect x="12.5" y="34.5" width="{width - 25}" height="{box_bottom - 34}" rx="6" fill="none" stroke="{BORDER}"/>
+  <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}">
+	<animate attributeName="fill-opacity" values="0.7;1;0.7" dur="9s" repeatCount="indefinite"/>
+  </rect>
   <g>{month_text}{day_text}</g>
   <g>{''.join(cells)}</g>
-  <g clip-path="url(#grid)">
+  <g class="muted">{legend}</g>
+  <g clip-path="url(#pond)">
 	{''.join(ripples)}
 	<g transform="translate(7,10)" opacity="0.45" filter="url(#blur)">
 	  <g>{motion}<g transform="scale({scale:.3f})"><use href="#koiBody" fill="#000"/></g></g>
@@ -426,7 +436,6 @@ def build_svg(weeks, commits, total_contribs, user):
 	  </g>
 	</g>
   </g>
-  <g class="muted">{legend}</g>
   <text x="{width / 2}" y="{height - 12}" text-anchor="middle" class="muted">{caption}  ·  updated {updated}</text>
 </svg>
 """

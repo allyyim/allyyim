@@ -46,7 +46,7 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 
 <div align="center">
 
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)](https://github.com/allyyim) [![Portfolio](https://img.shields.io/badge/Portfolio-0078D4?style=for-the-badge)](https://portfolio-tau-flax-76.vercel.app/) [![Email](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:alisonyim3@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-8250DF?style=for-the-badge&logo=github&logoColor=white)](https://github.com/allyyim) [![Portfolio](https://img.shields.io/badge/Portfolio-0E8A8A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://portfolio-tau-flax-76.vercel.app/) [![Email](https://img.shields.io/badge/Email-E8590C?style=for-the-badge&logo=gmail&logoColor=white)](mailto:alisonyim3@gmail.com)
 
 </div>
 
@@ -60,7 +60,7 @@ I love **solving messy problems**, **building from scratch**, and **making compl
 
 ---
 
-## 🐟 My Koi Pond
+## 🐟 Contribution Koi Pond
 
 <div align="center">
 
