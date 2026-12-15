@@ -49,7 +49,7 @@ BG, BORDER, TEXT, MUTED = "#0a1628", "#1d3a5c", "#e6f1ff", "#8fb3d1"
 CELL, GAP = 13, 3
 STEP = CELL + GAP
 BOX_TOP = 34
-POND_PAD = 44  # open water above/below the grid so a big koi has room to swim
+POND_PAD = 8
 GRID_X, GRID_Y = 52, BOX_TOP + POND_PAD + 40
 FRAMES = 10
 SIZE_TIERS = 10
@@ -116,7 +116,7 @@ def compute_traits(contributions, active_days, streak):
 	# Koi grows one distinct size tier per 25 contributions (max tier 10 at 250+).
 	tier = min(SIZE_TIERS, contributions // 25)
 	growth = tier / SIZE_TIERS
-	scale = 0.75 + 0.05 * tier
+	scale = 0.75 + 0.04 * tier
 	# sqrt curve so regular (not daily) committers still get a colorful koi
 	frequency = min(1.0, math.sqrt(0.75 * (active_days / 30) + 0.25 * min(streak, 30) / 30))
 	n_colors = round(frequency * len(PALETTE))
@@ -370,7 +370,7 @@ def build_svg(weeks, commits, total_contribs, user):
 			  + f'<text class="muted" x="{legend_x + 5 * STEP + 4}" y="{legend_y + 10}">More</text>')
 
 	# swim path: lanes across the grid with U-turns at each end
-	top, bot = BOX_TOP + 54, box_bottom - 54
+	top, bot = BOX_TOP + 42, box_bottom - 42
 	turn = (bot - top) * 0.66
 	xl, xr = 30 + turn, width - 30 - turn
 	seg = (xr - xl) / 4
