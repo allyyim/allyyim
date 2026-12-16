@@ -1,13 +1,4 @@
-<div align="center">
-
-<img src="./assets/header.svg" alt="Hey, I'm Alison 👋" height="64"/>
-
-**Software Engineer @ Microsoft** · Observability & Azure
-
-<i>I solve messy problems and make complicated systems feel simple.</i><br/>
-✨ <i>Turning chaos into architecture</i> ✨
-
-</div>
+<img src="./assets/header.svg" alt="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Observability · Azure · Identity &amp; Access" width="100%"/>
 
 ---
 
