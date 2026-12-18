@@ -8,7 +8,7 @@
 
 ## 🎯 What I Do
 
-<p align="center">🔭 <b>Currently:</b> modernizing Azure Monitor control-plane APIs and automating Entra ID provisioning across Azure regions</p>
+<p align="center"><img src="./assets/currently.svg" alt="Currently: what I'm working on (rotates hourly)" width="100%"/></p>
 
 <p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 

@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - scripts/generate_koi.py
+      - scripts/generate_currently.py
       - .github/workflows/koi.yml
 
 permissions:
@@ -33,15 +34,18 @@ jobs:
           GH_TOKEN: ${{ secrets.KOI_TOKEN || secrets.GITHUB_TOKEN }}
         run: python scripts/generate_koi.py --user "${{ github.repository_owner }}" --out assets/koi.svg
 
+      - name: Rotate "currently" line (6 options, one per hour)
+        run: python scripts/generate_currently.py --out assets/currently.svg
+
       - name: Commit updated koi
         run: |
-          if git diff --quiet -- assets/koi.svg && git ls-files --error-unmatch assets/koi.svg >/dev/null 2>&1; then
+          if git diff --quiet -- assets/koi.svg assets/currently.svg && git ls-files --error-unmatch assets/koi.svg assets/currently.svg >/dev/null 2>&1; then
             echo "Koi unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/koi.svg
+          git add assets/koi.svg assets/currently.svg
           git commit -m "🐟 Feed the koi"
           git pull --rebase -X theirs origin main
           git push
