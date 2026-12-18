@@ -2,7 +2,7 @@
 
 <img src="./assets/koi.svg" alt="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Cloud Infrastructure · Distributed Systems · Observability, with a koi that grows and gains color with my GitHub activity" width="100%"/>
 
-<sub>🐟 My koi swims across my real contribution graph — it <b>grows a size every 25 contributions</b> and gains <b>more colors</b> the more often I commit. Refreshed every 6 hours.</sub>
+<i>🐟 My koi swims across my real contribution graph — it <b>grows with every 25 contributions</b> and <b>gains color</b> the more often I commit.</i>
 
 </div>
 
