@@ -4,12 +4,13 @@ import datetime as dt
 from xml.sax.saxutils import escape
 
 ITEMS = [
-	"modernizing Azure Monitor control-plane REST APIs",
-	"automating Entra ID app provisioning across Azure regions",
-	"migrating cross-cloud auth across four service dependencies",
-	"extending DCR associations to tenant-scoped resources",
-	"tracing incidents across service boundaries with KQL",
-	"replacing manual infra provisioning with event-driven automation",
+	"building cloud control-plane REST APIs",
+	"automating infrastructure deployments across regions",
+	"securing services with identity & access automation",
+	"migrating auth across distributed service dependencies",
+	"debugging production incidents with telemetry & KQL",
+	"replacing manual provisioning with event-driven systems",
+	"building AI-powered developer tools with Azure OpenAI",
 ]
 
 W, H = 880, 92
@@ -32,7 +33,7 @@ def build(hour):
 <path d="M0.75 30 V10.75 a10 10 0 0 1 10 -10 H{W - 10.75} a10 10 0 0 1 10 10 V30 Z" fill="#0d1b30"/>
 <line x1="0.75" y1="30" x2="{W - 0.75}" y2="30" stroke="#1d3a5c"/>
 <circle cx="20" cy="15.5" r="5" fill="#ff5f57"/><circle cx="36" cy="15.5" r="5" fill="#febc2e"/><circle cx="52" cy="15.5" r="5" fill="#28c840"/>
-<text x="{W / 2}" y="20" text-anchor="middle" style="font-size:12px;fill:#8fb3d1">alison@azure-monitor: ~/currently</text>
+<text x="{W / 2}" y="20" text-anchor="middle" style="font-size:12px;fill:#8fb3d1">alison@cloud: ~</text>
 {dots.replace('cy="18"', 'cy="15.5"')}
 <text x="22" y="{y - 22}" style="fill:#5ef2e0">$</text><text x="36" y="{y - 22}" style="fill:#8fb3d1">whoami --currently</text>
 <text x="22" y="{y}" style="fill:#ff9e64">&gt;</text>
