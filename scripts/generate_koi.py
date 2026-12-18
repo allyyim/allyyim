@@ -534,7 +534,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" fill="{BG}" stroke="{BORDER}" stroke-width="2"/>
   <text x="36" y="46" style="font-size:17px;font-weight:600;fill:#c9d6e3">Hi, I'm Alison Yim 👋</text>
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
-  <text x="36" y="130" class="serif" style="font-size:26px">Cloud Infrastructure · Distributed Systems · Observability</text>
+  <text x="36" y="126" style="font-size:19px;font-weight:500;fill:{MUTED};letter-spacing:0.3px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
   <g transform="translate(16,{BOX_TOP - 18})">
 	<path d="M15 0 L23 -6 Q21 0 23 6 Z" fill="#ff7a2f"/>
