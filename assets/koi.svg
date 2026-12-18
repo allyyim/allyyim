@@ -24,7 +24,7 @@
   <text x="36" y="46" style="font-size:17px;font-weight:600;fill:#c9d6e3">Hi, I'm Alison Yim 👋</text>
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
   <text x="36" y="126" style="font-size:19px;font-weight:500;fill:#8fb3d1;letter-spacing:0.3px">Cloud Infrastructure · Distributed Systems · Observability</text>
-  <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
+  <text x="36" y="160" class="serif" style="font-size:19px;font-style:italic;font-weight:400;fill:#7fd6d0">Turning chaos into architecture</text>
   <text x="14" y="202" style="font-size:16px">70 contributions in the last year · 66 commits</text>
   <rect x="12.5" y="214.5" width="896" height="205" rx="6" fill="url(#water)" stroke="#1d3a5c"/>
   <g><text x="52" y="252">Dec</text><text x="100" y="252">Jan</text><text x="164" y="252">Feb</text><text x="228" y="252">Mar</text><text x="308" y="252">Apr</text><text x="372" y="252">May</text><text x="452" y="252">Jun</text><text x="516" y="252">Jul</text><text x="580" y="252">Aug</text><text x="660" y="252">Sep</text><text x="724" y="252">Oct</text><text x="788" y="252">Nov</text><text x="868" y="252">Dec</text><text x="16" y="288">Mon</text><text x="16" y="320">Wed</text><text x="16" y="352">Fri</text></g>
