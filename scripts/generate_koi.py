@@ -346,6 +346,34 @@ def water_ripple(cx, cy, r0, rmax, begin, life, cycle, rings, crest, strength=0.
 	return "".join(out)
 
 
+def lily_pad(cx, cy, r, px, notch_deg, flower, bob_begin):
+	"""Pixel-art lily pad (circle with a notch) that bobs gently on the water."""
+	notch = math.radians(notch_deg)
+	cells, shadow = [], []
+	for gy in range(-r, r + 1):
+		for gx in range(-r, r + 1):
+			d = math.hypot(gx, gy)
+			if d > r + 0.35:
+				continue
+			ang = math.atan2(gy, gx)
+			if d > 0.8 and abs((ang - notch + math.pi) % (2 * math.pi) - math.pi) < 0.38:
+				continue
+			edge = d > r - 0.75
+			light = gx + gy < -r * 0.6 and not edge
+			col = "#1e5a3c" if edge else "#5cb874" if light else "#3e9a5c"
+			x, y = cx + gx * px, cy + gy * px
+			cells.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{px}" height="{px}" fill="{col}"/>')
+			shadow.append(f'<rect x="{x + 2:.1f}" y="{y + 3:.1f}" width="{px}" height="{px}"/>')
+	if flower:
+		fx, fy = cx - px, cy - px
+		for dx, dy, col in [(0, -1, "#f7a8c8"), (-1, 0, "#f7a8c8"), (1, 0, "#f7a8c8"), (0, 1, "#f7a8c8"), (0, 0, "#ffd54f"),
+							(-1, -1, "#fbd3e4"), (1, -1, "#fbd3e4")]:
+			cells.append(f'<rect x="{fx + dx * px:.1f}" y="{fy + dy * px:.1f}" width="{px}" height="{px}" fill="{col}"/>')
+	return (f'<g shape-rendering="crispEdges"><g fill="#020814" opacity="0.35">{"".join(shadow)}</g><g>{"".join(cells)}</g>'
+			f'<animateTransform attributeName="transform" type="translate" values="0 0;0.8 -0.7;0 0" dur="7s" begin="{bob_begin}s" '
+			f'repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>')
+
+
 def build_svg(weeks, commits, total_contribs, user):
 	active_days, streak = activity(weeks)
 	scale, n_colors, swim_dur, tail_dur, level, tier = compute_traits(total_contribs, active_days, streak)
@@ -434,6 +462,11 @@ def build_svg(weeks, commits, total_contribs, user):
 		begin = swim_dur * i / n_wake
 		wake.append(water_ripple(x, y, 5 * scale, 28 * scale, begin, 2.8, swim_dur, 2, "#bdf3ff", 0.32))
 
+	band_y = (GRID_Y + grid_h + box_bottom) / 2 + 2
+	lily_pads = (lily_pad(GRID_X + 40, band_y - 2, 6, 2.5, 35, True, 0)
+				 + lily_pad(GRID_X + 82, band_y + 5, 3, 2.5, 200, False, 2.5)
+				 + lily_pad(GRID_X + grid_w * 0.46, band_y, 5, 2.5, 120, False, 4.5))
+
 	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
 	body_frames = [body_outline(p) for p in phases]
 	body_values = ";".join(body_frames + [body_frames[0]])
@@ -492,6 +525,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	  {koi_layers(colors, tail_dur, user)}
 	  </g>
 	</g>
+	{lily_pads}
   </g>
   <text x="{width / 2}" y="{height - 12}" text-anchor="middle" class="muted">{caption}  ·  updated {updated}</text>
 </svg>
