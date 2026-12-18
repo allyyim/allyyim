@@ -462,10 +462,19 @@ def build_svg(weeks, commits, total_contribs, user):
 		begin = swim_dur * i / n_wake
 		wake.append(water_ripple(x, y, 5 * scale, 28 * scale, begin, 2.8, swim_dur, 2, "#bdf3ff", 0.32))
 
-	band_y = (GRID_Y + grid_h + box_bottom) / 2 + 2
-	lily_pads = (lily_pad(GRID_X + 40, band_y - 2, 6, 2.5, 35, True, 0)
-				 + lily_pad(GRID_X + 82, band_y + 5, 3, 2.5, 200, False, 2.5)
-				 + lily_pad(GRID_X + grid_w * 0.46, band_y, 5, 2.5, 120, False, 4.5))
+	# lily pads float on the grid, only over 3x3 patches of empty days so no contribution is hidden
+	counts = {(c, d["weekday"]): d["contributionCount"] for c, week in enumerate(weeks) for d in week}
+	empty = [(c, r) for c in range(1, cols - 1) for r in range(1, 6)
+			 if all(counts.get((c + dc, r + dr), 1) == 0 for dc in (-1, 0, 1) for dr in (-1, 0, 1))]
+	lily_pads, used = "", []
+	for target_c, target_r, radius, notch, flower, bob in [(0.18, 2, 6, 35, True, 0), (0.52, 4, 5, 120, False, 2.5),
+														   (0.82, 2, 4, 210, False, 4.5)]:
+		options = [e for e in empty if all(abs(e[0] - u[0]) > 6 for u in used)]
+		if not options:
+			break
+		c, r = min(options, key=lambda e: abs(e[0] - target_c * cols) + 2 * abs(e[1] - target_r))
+		used.append((c, r))
+		lily_pads += lily_pad(GRID_X + c * STEP + CELL / 2, GRID_Y + r * STEP + CELL / 2, radius, 2.5, notch, flower, bob)
 
 	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
 	body_frames = [body_outline(p) for p in phases]
