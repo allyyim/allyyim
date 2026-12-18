@@ -438,7 +438,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	body_frames = [body_outline(p) for p in phases]
 	body_values = ";".join(body_frames + [body_frames[0]])
 
-	caption = (f"Lv.{level} koi  ·  size {tier}/{SIZE_TIERS}  ·  {commits} commits this year  ·  {active_days}/30 active days  ·  "
+	caption = (f"Lv.{level} koi  ·  size {tier}/{SIZE_TIERS}  ·  {active_days}/30 active days  ·  "
 			   f"{streak}-day streak  ·  {len(colors)}/{len(PALETTE)} colors")
 	updated = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 	ticks = [i / 240 for i in range(241)]
@@ -475,7 +475,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
   <text x="36" y="130" class="serif" style="font-size:26px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
-  <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year</text>
+  <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year · {commits} commits</text>
   <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}">
 	<animate attributeName="fill-opacity" values="0.7;1;0.7" dur="9s" repeatCount="indefinite"/>
   </rect>
