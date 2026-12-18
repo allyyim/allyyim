@@ -48,7 +48,8 @@ BG, BORDER, TEXT, MUTED = "#0a1628", "#1d3a5c", "#e6f1ff", "#8fb3d1"
 
 CELL, GAP = 13, 3
 STEP = CELL + GAP
-BOX_TOP = 34
+HEADER_H = 206  # intro text block above the pond
+BOX_TOP = HEADER_H + 34
 POND_PAD = 8
 GRID_X, GRID_Y = 52, BOX_TOP + POND_PAD + 40
 FRAMES = 10
@@ -437,7 +438,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	updated = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 	motion = f'<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>'
 
-	return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Koi pond over contribution graph: {caption}">
+	return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Observability · Azure · Identity and Access. Koi pond over my contribution graph: {caption}">
   <defs>
 	<path id="koiBody" d="{body_frames[0]}">
 	  <animate attributeName="d" dur="{tail_dur}s" repeatCount="indefinite" values="{body_values}"/>
@@ -453,14 +454,20 @@ def build_svg(weeks, commits, total_contribs, user):
 	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
 	<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.6"/></filter>
 	<clipPath id="pond"><rect x="13" y="{BOX_TOP + 1}" width="{width - 26}" height="{box_bottom - BOX_TOP - 1}" rx="6"/></clipPath>
+	<linearGradient id="accent" x1="0" x2="1"><stop offset="0" stop-color="#3fa7ff"/><stop offset="1" stop-color="#2fd6b5"/></linearGradient>
 	<radialGradient id="water" cx="0.5" cy="0.5" r="0.75">
 	  <stop offset="0" stop-color="#12305a"/>
 	  <stop offset="1" stop-color="{BG}"/>
 	</radialGradient>
   </defs>
-  <style>text {{ font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; fill: {TEXT}; }} .muted {{ fill: {MUTED}; }}</style>
-  <rect width="{width}" height="{height}" fill="{BG}"/>
-  <text x="12" y="22" style="font-size:16px">{total_contribs} contributions in the last year</text>
+  <style>text {{ font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; fill: {TEXT}; }} .muted {{ fill: {MUTED}; }} .serif {{ font-family: Georgia, 'Times New Roman', serif; font-weight: 700; fill: #f2efe8; }}</style>
+  <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" fill="{BG}" stroke="{BORDER}" stroke-width="2"/>
+  <text x="36" y="46" style="font-size:17px;font-weight:600;fill:#c9d6e3">Hi, I'm Alison Yim 👋</text>
+  <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
+  <text x="36" y="130" class="serif" style="font-size:28px">Observability · Azure · Identity &amp; Access</text>
+  <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
+  <text x="36" y="186" class="muted" style="font-size:14px">I solve messy problems and make complicated systems feel simple.</text>
+  <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year</text>
   <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}">
 	<animate attributeName="fill-opacity" values="0.7;1;0.7" dur="9s" repeatCount="indefinite"/>
   </rect>
