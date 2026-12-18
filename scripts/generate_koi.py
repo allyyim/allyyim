@@ -52,7 +52,7 @@ HEADER_H = 180  # intro text block above the pond
 BOX_TOP = HEADER_H + 34
 POND_PAD = 8
 GRID_X, GRID_Y = 52, BOX_TOP + POND_PAD + 40
-FRAMES = 16
+FRAMES = 20
 SIZE_TIERS = 10
 
 
@@ -324,7 +324,7 @@ def koi_layers(colors, tail_dur, seed):
 
 # --------------------------------------------------------------------------- svg
 
-def water_ripple(cx, cy, r0, rmax, begin, life, cycle, rings, crest, strength=0.6):
+def water_ripple(cx, cy, r0, rmax, begin, life, cycle, rings, crest, strength=0.6, trough=True):
 	"""Concentric rings with a bright crest and dark trough that ease out and thin as they fade."""
 	f = min(life / cycle, 0.999)
 	ease = 'calcMode="spline" keySplines="0.1 0.65 0.3 1;0 0 1 1"'
@@ -335,7 +335,7 @@ def water_ripple(cx, cy, r0, rmax, begin, life, cycle, rings, crest, strength=0.
 		rm = rmax * (1 - 0.2 * k)
 		op = strength * (1 - 0.3 * k)
 		layers = [(crest, 0.0, op, 1.6)]
-		if k == 0:
+		if k == 0 and trough:
 			layers.append(("#020814", -1.8, op * 0.6, 1.4))
 		for color, dr, o, w in layers:
 			out.append(
@@ -397,8 +397,8 @@ def build_svg(weeks, commits, total_contribs, user):
 				active_cells.append((day["date"], x, y, color))
 
 	# only the most recent active days ripple, to keep the animation light enough to stay smooth
-	for _, x, y, color in sorted(active_cells, reverse=True)[:30]:
-		ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 2, 18, rng.uniform(0, 11), 4.5, 11, 2, color, 0.5))
+	for _, x, y, color in sorted(active_cells, reverse=True)[:18]:
+		ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 2, 18, rng.uniform(0, 11), 4.5, 11, 2, color, 0.5, trough=False))
 
 	# month labels like GitHub's (skip one that would collide with the next)
 	labels, prev = [], None
@@ -451,12 +451,12 @@ def build_svg(weeks, commits, total_contribs, user):
 	cum = [0.0]
 	for a, b in zip(pts, pts[1:]):
 		cum.append(cum[-1] + math.dist(a, b))
-	surge_n, surge_a = 2 * round(swim_dur / 7), 0.35
+	surge_n, surge_a = 2 * round(swim_dur / 7), 0.2
 
 	def progress(t):
 		return t + surge_a / (2 * math.pi * surge_n) * math.sin(2 * math.pi * surge_n * t)
 
-	n_wake = int(swim_dur / 1.0)
+	n_wake = int(swim_dur / 1.3)
 	wake, j = [], 0
 	for i in range(n_wake):
 		target = cum[-1] * progress(i / n_wake)
@@ -506,8 +506,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	<pattern id="scales" width="5" height="4" patternUnits="userSpaceOnUse">
 	  <path d="M0,4 A2.5,2.5 0 0 1 5,4" fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="0.5"/>
 	</pattern>
-	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
-	<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.6"/></filter>
+	<radialGradient id="koiShadow"><stop offset="0" stop-color="#000" stop-opacity="0.38"/><stop offset="0.6" stop-color="#000" stop-opacity="0.18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 	<clipPath id="pond"><rect x="13" y="{BOX_TOP + 1}" width="{width - 26}" height="{box_bottom - BOX_TOP - 1}" rx="6"/></clipPath>
 	<linearGradient id="accent" x1="0" x2="1"><stop offset="0" stop-color="#3fa7ff"/><stop offset="1" stop-color="#2fd6b5"/></linearGradient>
 	<radialGradient id="water" cx="0.5" cy="0.5" r="0.75">
@@ -522,16 +521,14 @@ def build_svg(weeks, commits, total_contribs, user):
   <text x="36" y="130" class="serif" style="font-size:26px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
   <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year · {commits} commits</text>
-  <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}">
-	<animate attributeName="fill-opacity" values="0.7;1;0.7" dur="9s" repeatCount="indefinite"/>
-  </rect>
+  <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}"/>
   <g>{month_text}{day_text}</g>
   <g>{''.join(cells)}</g>
   <g class="muted">{legend}</g>
   <g clip-path="url(#pond)">
 	<g>{''.join(ripples)}{''.join(wake)}</g>
-	<g transform="translate(7,10)" opacity="0.45" filter="url(#blur)">
-	  <g>{motion}<g transform="scale({scale:.3f})"><use href="#koiBody" fill="#000"/></g></g>
+	<g transform="translate(6,9)">
+	  <g>{motion}<g transform="scale({scale:.3f})"><ellipse cx="-8" cy="0" rx="64" ry="17" fill="url(#koiShadow)"/></g></g>
 	</g>
 	<g>{motion}
 	  <g transform="scale({scale:.3f})">
