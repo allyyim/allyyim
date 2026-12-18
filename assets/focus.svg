@@ -28,7 +28,7 @@
   <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
   <path d="M12 12V8" /></svg></g>
   <text x="777.5" y="102" text-anchor="middle" class="t">Distributed Systems</text>
-  <text x="777.5" y="126" text-anchor="middle" class="s">REST APIs · control planes</text>
+  <text x="777.5" y="126" text-anchor="middle" class="s">REST APIs · control plane</text>
   <text x="777.5" y="144" text-anchor="middle" class="s">Event-driven · multi-region</text>
 </g>
 </svg>
