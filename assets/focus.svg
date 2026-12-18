@@ -6,7 +6,7 @@
   <g><svg x="85.5" y="35" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></g>
   <text x="102.5" y="102" text-anchor="middle" class="t">Observability</text>
   <text x="102.5" y="126" text-anchor="middle" class="s">Metrics · logs · traces</text>
-  <text x="102.5" y="144" text-anchor="middle" class="s">alerts that matter</text>
+  <text x="102.5" y="144" text-anchor="middle" class="s">Azure-native telemetry</text>
 </g><g>
   <rect x="225.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5"/>
   <g><svg x="310.5" y="35" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></svg></g>
