@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/koi.svg" alt="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Observability · Azure · Identity &amp; Access, with a koi that grows and gains color with my GitHub activity" width="100%"/>
+<img src="./assets/koi.svg" alt="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Cloud Infrastructure · Distributed Systems · Observability, with a koi that grows and gains color with my GitHub activity" width="100%"/>
 
 <sub>🐟 My koi swims across my real contribution graph — it <b>grows a size every 25 contributions</b> and gains <b>more colors</b> the more often I commit. Refreshed every 6 hours.</sub>
 
@@ -10,14 +10,7 @@
 
 ## 🎯 What I Do
 
-<table align="center">
-<tr>
-<td align="center" width="25%">🔭<br/><b>Observability</b><br/><sub>Metrics · logs · traces · alerts</sub></td>
-<td align="center" width="25%">☁️<br/><b>Azure Cloud</b><br/><sub>IaC (Bicep/ARM) · CI/CD deployments</sub></td>
-<td align="center" width="25%">🔐<br/><b>Identity &amp; Access</b><br/><sub>RBAC · Entra ID · managed identities</sub></td>
-<td align="center" width="25%">⚙️<br/><b>Distributed Systems</b><br/><sub>Scalable · resilient · simple</sub></td>
-</tr>
-</table>
+<p align="center"><img src="./assets/what-i-do.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
 <p align="center"><sub><b>Also:</b> 🥽 Mixed reality (Unity · Unreal · Blender) · 📋 Product &amp; project management · 🎨 Full-stack UI/UX (Figma)</sub></p>
 

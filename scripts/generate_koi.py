@@ -438,7 +438,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	updated = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
 	motion = f'<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>'
 
-	return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Observability · Azure · Identity and Access. Koi pond over my contribution graph: {caption}">
+	return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Cloud Infrastructure · Distributed Systems · Observability. Koi pond over my contribution graph: {caption}">
   <defs>
 	<path id="koiBody" d="{body_frames[0]}">
 	  <animate attributeName="d" dur="{tail_dur}s" repeatCount="indefinite" values="{body_values}"/>
@@ -464,7 +464,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" fill="{BG}" stroke="{BORDER}" stroke-width="2"/>
   <text x="36" y="46" style="font-size:17px;font-weight:600;fill:#c9d6e3">Hi, I'm Alison Yim 👋</text>
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
-  <text x="36" y="130" class="serif" style="font-size:28px">Observability · Azure · Identity &amp; Access</text>
+  <text x="36" y="130" class="serif" style="font-size:26px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
   <text x="36" y="186" class="muted" style="font-size:14px">I solve messy problems and make complicated systems feel simple.</text>
   <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year</text>

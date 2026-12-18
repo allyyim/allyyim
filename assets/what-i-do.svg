@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 168" width="880" height="168" role="img" aria-label="What I do: Observability, Azure Cloud, Identity and Access, Distributed Systems">
+<style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif} .t{font-size:17px;font-weight:600;fill:#e6f1ff} .s{font-size:13px;fill:#8fb3d1} .ic{font-size:26px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}</style>
+<g>
+  <rect x="0.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5">
+    <animate attributeName="stroke" values="#1d3a5c;#3fa7ff;#1d3a5c;#1d3a5c" keyTimes="0;0.12;0.3;1" dur="6s" begin="0.0s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="24.0" y="9" width="157" height="3" rx="1.5" fill="#3fa7ff" opacity="0.5">
+    <animate attributeName="opacity" values="0.35;1;0.35;0.35" keyTimes="0;0.12;0.3;1" dur="6s" begin="0.0s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="102.5" cy="52" r="22" fill="#3fa7ff" opacity="0.12"/>
+  <g><text x="102.5" y="53" text-anchor="middle" dominant-baseline="central" class="ic">🔭</text>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" begin="0.0s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>
+  <text x="102.5" y="102" text-anchor="middle" class="t">Observability</text>
+  <text x="102.5" y="126" text-anchor="middle" class="s">Metrics · logs · traces</text>
+  <text x="102.5" y="144" text-anchor="middle" class="s">alerts that matter</text>
+</g><g>
+  <rect x="225.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5">
+    <animate attributeName="stroke" values="#1d3a5c;#2fd6b5;#1d3a5c;#1d3a5c" keyTimes="0;0.12;0.3;1" dur="6s" begin="0.6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="249.0" y="9" width="157" height="3" rx="1.5" fill="#2fd6b5" opacity="0.5">
+    <animate attributeName="opacity" values="0.35;1;0.35;0.35" keyTimes="0;0.12;0.3;1" dur="6s" begin="0.6s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="327.5" cy="52" r="22" fill="#2fd6b5" opacity="0.12"/>
+  <g><text x="327.5" y="53" text-anchor="middle" dominant-baseline="central" class="ic">☁️</text>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" begin="0.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>
+  <text x="327.5" y="102" text-anchor="middle" class="t">Azure Cloud</text>
+  <text x="327.5" y="126" text-anchor="middle" class="s">IaC (Bicep / ARM)</text>
+  <text x="327.5" y="144" text-anchor="middle" class="s">CI/CD deployments</text>
+</g><g>
+  <rect x="450.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5">
+    <animate attributeName="stroke" values="#1d3a5c;#a78bfa;#1d3a5c;#1d3a5c" keyTimes="0;0.12;0.3;1" dur="6s" begin="1.2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="474.0" y="9" width="157" height="3" rx="1.5" fill="#a78bfa" opacity="0.5">
+    <animate attributeName="opacity" values="0.35;1;0.35;0.35" keyTimes="0;0.12;0.3;1" dur="6s" begin="1.2s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="552.5" cy="52" r="22" fill="#a78bfa" opacity="0.12"/>
+  <g><text x="552.5" y="53" text-anchor="middle" dominant-baseline="central" class="ic">🔐</text>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" begin="1.2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>
+  <text x="552.5" y="102" text-anchor="middle" class="t">Identity &amp; Access</text>
+  <text x="552.5" y="126" text-anchor="middle" class="s">RBAC · Entra ID</text>
+  <text x="552.5" y="144" text-anchor="middle" class="s">managed identities</text>
+</g><g>
+  <rect x="675.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5">
+    <animate attributeName="stroke" values="#1d3a5c;#f2b632;#1d3a5c;#1d3a5c" keyTimes="0;0.12;0.3;1" dur="6s" begin="1.7999999999999998s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="699.0" y="9" width="157" height="3" rx="1.5" fill="#f2b632" opacity="0.5">
+    <animate attributeName="opacity" values="0.35;1;0.35;0.35" keyTimes="0;0.12;0.3;1" dur="6s" begin="1.7999999999999998s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="777.5" cy="52" r="22" fill="#f2b632" opacity="0.12"/>
+  <g><text x="777.5" y="53" text-anchor="middle" dominant-baseline="central" class="ic">⚙️</text>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" begin="1.7999999999999998s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>
+  <text x="777.5" y="102" text-anchor="middle" class="t">Distributed Systems</text>
+  <text x="777.5" y="126" text-anchor="middle" class="s">Scalable · resilient</text>
+  <text x="777.5" y="144" text-anchor="middle" class="s">and simple</text>
+</g>
+</svg>
