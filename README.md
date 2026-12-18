@@ -10,7 +10,7 @@
 
 ## 🎯 What I Do
 
-<p align="center"><img src="./assets/focus-areas.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
+<p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
 <p align="center"><sub><b>Also:</b> 🥽 Mixed reality (Unity · Unreal · Blender) · 📋 Product &amp; project management · 🎨 Full-stack UI/UX (Figma)</sub></p>
 

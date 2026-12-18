@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 168" width="880" height="168" role="img" aria-label="What I do: Observability, Azure Cloud, Identity and Access, Distributed Systems">
+<!-- Icons: Lucide (ISC License), https://lucide.dev -->
+<style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif} .t{font-size:17px;font-weight:600;fill:#e6f1ff} .s{font-size:13px;fill:#8fb3d1} .ic{font-size:26px;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}</style>
+<g>
+  <rect x="0.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5"/>
+  <g><svg x="85.5" y="35" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></g>
+  <text x="102.5" y="102" text-anchor="middle" class="t">Observability</text>
+  <text x="102.5" y="126" text-anchor="middle" class="s">Metrics · logs · traces</text>
+  <text x="102.5" y="144" text-anchor="middle" class="s">alerts that matter</text>
+</g><g>
+  <rect x="225.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5"/>
+  <g><svg x="310.5" y="35" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /></svg></g>
+  <text x="327.5" y="102" text-anchor="middle" class="t">Azure Cloud</text>
+  <text x="327.5" y="126" text-anchor="middle" class="s">IaC (Bicep / ARM)</text>
+  <text x="327.5" y="144" text-anchor="middle" class="s">CI/CD deployments</text>
+</g><g>
+  <rect x="450.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5"/>
+  <g><svg x="535.5" y="35" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" /></svg></g>
+  <text x="552.5" y="102" text-anchor="middle" class="t">Identity &amp; Access</text>
+  <text x="552.5" y="126" text-anchor="middle" class="s">RBAC · Entra ID</text>
+  <text x="552.5" y="144" text-anchor="middle" class="s">managed identities</text>
+</g><g>
+  <rect x="675.0" y="9" width="205" height="150" rx="14" fill="#0d1b30" stroke="#1d3a5c" stroke-width="1.5"/>
+  <g><svg x="760.5" y="35" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6f1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1" />
+  <rect x="2" y="16" width="6" height="6" rx="1" />
+  <rect x="9" y="2" width="6" height="6" rx="1" />
+  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+  <path d="M12 12V8" /></svg></g>
+  <text x="777.5" y="102" text-anchor="middle" class="t">Distributed Systems</text>
+  <text x="777.5" y="126" text-anchor="middle" class="s">Scalable · resilient</text>
+  <text x="777.5" y="144" text-anchor="middle" class="s">and simple</text>
+</g>
+</svg>
