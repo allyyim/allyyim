@@ -21,7 +21,8 @@
   </defs>
   <style>text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 12px; fill: #e6f1ff; } .muted { fill: #8fb3d1; } .serif { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; fill: #f2efe8; }</style>
   <rect x="1" y="1" width="919" height="451" rx="16" fill="#0a1628" stroke="#1d3a5c" stroke-width="2"/>
-  <text x="36" y="46" style="font-size:17px;font-weight:600;fill:#c9d6e3">Hi, I'm Alison Yim 👋</text>
+  <text x="36" y="46" style="font-size:17px;font-weight:600;fill:#c9d6e3">Hi, I'm Alison Yim</text>
+  <g><animateTransform attributeName="transform" type="rotate" values="0 194 45;16 194 45;-6 194 45;16 194 45;-4 194 45;12 194 45;0 194 45;0 194 45" keyTimes="0;0.1;0.2;0.3;0.4;0.5;0.6;1" dur="2.6s" repeatCount="indefinite"/><text x="177" y="46" style="font-size:17px">👋</text></g>
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
   <text x="36" y="126" style="font-size:19px;font-weight:500;fill:#8fb3d1;letter-spacing:0.3px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="160" class="serif" style="font-size:19px;font-style:italic;font-weight:400;fill:#7fd6d0">Turning chaos into architecture</text>
