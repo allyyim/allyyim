@@ -48,7 +48,7 @@ BG, BORDER, TEXT, MUTED = "#0a1628", "#1d3a5c", "#e6f1ff", "#8fb3d1"
 
 CELL, GAP = 13, 3
 STEP = CELL + GAP
-HEADER_H = 206  # intro text block above the pond
+HEADER_H = 180  # intro text block above the pond
 BOX_TOP = HEADER_H + 34
 POND_PAD = 8
 GRID_X, GRID_Y = 52, BOX_TOP + POND_PAD + 40
@@ -475,7 +475,6 @@ def build_svg(weeks, commits, total_contribs, user):
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
   <text x="36" y="130" class="serif" style="font-size:26px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
-  <text x="36" y="186" class="muted" style="font-size:14px">I solve messy problems and make complicated systems feel simple.</text>
   <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year</text>
   <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}">
 	<animate attributeName="fill-opacity" values="0.7;1;0.7" dur="9s" repeatCount="indefinite"/>
