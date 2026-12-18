@@ -435,25 +435,21 @@ def build_svg(weeks, commits, total_contribs, user):
 						for i, col in enumerate(LEVEL_COLORS.values()))
 			  + f'<text class="muted" x="{legend_x + 5 * STEP + 4}" y="{legend_y + 10}">More</text>')
 
-	# swim path: gently weaving lanes with U-turns. Every joint has a horizontal
-	# tangent so the koi's heading never snaps (rotate="auto" follows the tangent).
-	top, bot = BOX_TOP + 42, box_bottom - 42
-	turn = (bot - top) * 0.66
-	xl, xr = 30 + turn, width - 30 - turn
-	seg, amp = (xr - xl) / 4, 7
+	# swim path: a smooth, wandering figure-eight through the open water (closed
+	# Catmull-Rom spline -> cubic Beziers, so the heading never snaps)
+	top, bot = BOX_TOP + 46, box_bottom - 46
+	left, right = 90, width - 90
+	waypoints = [(0.04, 0.55), (0.16, 0.18), (0.36, 0.30), (0.52, 0.66), (0.72, 0.80), (0.95, 0.50),
+				 (0.84, 0.14), (0.64, 0.26), (0.47, 0.60), (0.28, 0.86), (0.10, 0.88)]
+	P = [(left + fx * (right - left), top + fy * (bot - top)) for fx, fy in waypoints]
+	n = len(P)
 	segs = []  # cubic segments: (p0, c1, c2, p1)
-
-	def lane(x_from, direction, y_mid):
-		for i in range(4):
-			x0, x1 = x_from + direction * i * seg, x_from + direction * (i + 1) * seg
-			y0, y1 = y_mid + amp * (-1) ** i, y_mid + amp * (-1) ** (i + 1)
-			segs.append(((x0, y0), (x0 + direction * seg / 3, y0), (x1 - direction * seg / 3, y1), (x1, y1)))
-
-	lane(xl, 1, top)
-	segs.append((segs[-1][3], (xr + turn, segs[-1][3][1]), (xr + turn, bot + amp), (xr, bot + amp)))
-	lane(xr, -1, bot)
-	segs.append((segs[-1][3], (xl - turn, segs[-1][3][1]), (xl - turn, top + amp), (xl, top + amp)))
-	swim_path = f"M{xl:.1f},{top + amp:.1f} " + " ".join(
+	for k in range(n):
+		p_prev, p0, p1, p_next = P[k - 1], P[k], P[(k + 1) % n], P[(k + 2) % n]
+		c1 = (p0[0] + (p1[0] - p_prev[0]) / 6, p0[1] + (p1[1] - p_prev[1]) / 6)
+		c2 = (p1[0] - (p_next[0] - p0[0]) / 6, p1[1] - (p_next[1] - p0[1]) / 6)
+		segs.append((p0, c1, c2, p1))
+	swim_path = f"M{P[0][0]:.1f},{P[0][1]:.1f} " + " ".join(
 		f"C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p1[0]:.1f},{p1[1]:.1f}" for _, c1, c2, p1 in segs)
 
 	# wake: ripples spawn where the koi is at that moment (animateMotion is paced = constant speed)
@@ -536,15 +532,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
   <text x="36" y="126" style="font-size:19px;font-weight:500;fill:{MUTED};letter-spacing:0.3px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
-  <g transform="translate(16,{BOX_TOP - 18})">
-	<path d="M15 0 L23 -6 Q21 0 23 6 Z" fill="#ff7a2f"/>
-	<path d="M3 -3 Q8 -9 11 -4 Z M3 3 Q8 9 11 4 Z" fill="#ffb27a" opacity="0.9"/>
-	<ellipse cx="7" cy="0" rx="9" ry="4.6" fill="#fff4ea"/>
-	<path d="M0 -2.5 Q4 -5 8 -3 Q7 0 3 1 Q0 1 0 -2.5 Z M9 1 Q12 -2 15 0 Q12 3 9 1 Z" fill="#ff5a1f"/>
-	<circle cx="6" cy="2" r="1.2" fill="#1a1a1a"/>
-	<circle cx="1.2" cy="-0.6" r="0.8" fill="#1a1a1a"/>
-  </g>
-  <text x="44" y="{BOX_TOP - 12}" style="font-size:16px">{total_contribs} contributions in the last year · {commits} commits</text>
+  <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">{total_contribs} contributions in the last year · {commits} commits</text>
   <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}"/>
   <g>{month_text}{day_text}</g>
   <g>{''.join(cells)}</g>
