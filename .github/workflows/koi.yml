@@ -2,7 +2,7 @@ name: Feed the koi
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "17 * * * *"  # hourly; only commits when the pond changes
   workflow_dispatch:
   push:
     branches: [main]
