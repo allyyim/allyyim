@@ -6,7 +6,7 @@
 
 </div>
 
-## 🎯 What I Do
+## 🎯 What I Do — Reliable, Observable Cloud Systems
 
 <p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
