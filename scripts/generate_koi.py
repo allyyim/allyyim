@@ -387,14 +387,18 @@ def build_svg(weeks, commits, total_contribs, user):
 
 	# contribution cells + ripples on active days
 	rng = random.Random(user)
-	cells, ripples = [], []
+	cells, ripples, active_cells = [], [], []
 	for c, week in enumerate(weeks):
 		for day in week:
 			x, y = GRID_X + c * STEP, GRID_Y + day["weekday"] * STEP
 			color = LEVEL_COLORS.get(day["contributionLevel"], LEVEL_COLORS["NONE"])
 			cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>')
 			if day["contributionCount"] > 0:
-				ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 2, 18, rng.uniform(0, 11), 4.5, 11, 2, color, 0.5))
+				active_cells.append((day["date"], x, y, color))
+
+	# only the most recent active days ripple, to keep the animation light enough to stay smooth
+	for _, x, y, color in sorted(active_cells, reverse=True)[:30]:
+		ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 2, 18, rng.uniform(0, 11), 4.5, 11, 2, color, 0.5))
 
 	# month labels like GitHub's (skip one that would collide with the next)
 	labels, prev = [], None
@@ -452,7 +456,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	def progress(t):
 		return t + surge_a / (2 * math.pi * surge_n) * math.sin(2 * math.pi * surge_n * t)
 
-	n_wake = int(swim_dur / 0.7)
+	n_wake = int(swim_dur / 1.0)
 	wake, j = [], 0
 	for i in range(n_wake):
 		target = cum[-1] * progress(i / n_wake)
@@ -502,7 +506,7 @@ def build_svg(weeks, commits, total_contribs, user):
 	<pattern id="scales" width="5" height="4" patternUnits="userSpaceOnUse">
 	  <path d="M0,4 A2.5,2.5 0 0 1 5,4" fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="0.5"/>
 	</pattern>
-	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+	<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
 	<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.6"/></filter>
 	<clipPath id="pond"><rect x="13" y="{BOX_TOP + 1}" width="{width - 26}" height="{box_bottom - BOX_TOP - 1}" rx="6"/></clipPath>
 	<linearGradient id="accent" x1="0" x2="1"><stop offset="0" stop-color="#3fa7ff"/><stop offset="1" stop-color="#2fd6b5"/></linearGradient>
@@ -525,7 +529,7 @@ def build_svg(weeks, commits, total_contribs, user):
   <g>{''.join(cells)}</g>
   <g class="muted">{legend}</g>
   <g clip-path="url(#pond)">
-	<g filter="url(#soft)">{''.join(ripples)}{''.join(wake)}</g>
+	<g>{''.join(ripples)}{''.join(wake)}</g>
 	<g transform="translate(7,10)" opacity="0.45" filter="url(#blur)">
 	  <g>{motion}<g transform="scale({scale:.3f})"><use href="#koiBody" fill="#000"/></g></g>
 	</g>
