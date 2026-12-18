@@ -6,17 +6,13 @@
 
 </div>
 
----
-
-## 🎯 What I Do
+### 🎯 What I Do
 
 <p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
 <p align="center"><img src="./assets/beyond.svg" alt="Beyond the backend: Mixed reality (Unity · Unreal · Blender) · Product &amp; project management · UI/UX design (Figma · full-stack)" width="100%"/></p>
 
----
-
-## 💻 Tech Stack
+### 💻 Tech Stack
 
 <div align="center">
 
@@ -28,9 +24,7 @@
 
 </div>
 
----
-
-## 📫 Let's Connect
+### 📫 Let's Connect
 
 <div align="center">
 
