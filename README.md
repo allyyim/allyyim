@@ -6,13 +6,13 @@
 
 </div>
 
-### 🎯 What I Do
+<img src="./assets/h-what.svg" alt="What I Do" height="44"/>
 
 <p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
 <p align="center"><img src="./assets/beyond.svg" alt="Beyond the backend: Mixed reality (Unity · Unreal · Blender) · Product &amp; project management · UI/UX design (Figma · full-stack)" width="100%"/></p>
 
-### 💻 Tech Stack
+<img src="./assets/h-stack.svg" alt="Tech Stack" height="44"/>
 
 <div align="center">
 
@@ -24,7 +24,7 @@
 
 </div>
 
-### 📫 Let's Connect
+<img src="./assets/h-connect.svg" alt="Let's Connect" height="44"/>
 
 <div align="center">
 

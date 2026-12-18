@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 211 44" width="211" height="44" role="img" aria-label="Tech Stack">
+<!-- Icon: Lucide (ISC License), https://lucide.dev -->
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3fa7ff"/><stop offset="1" stop-color="#2fd6b5"/></linearGradient></defs>
+<svg x="2" y="8" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2fa8d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" /></svg>
+<text x="42" y="32" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700" fill="url(#g)">Tech Stack</text>
+</svg>
