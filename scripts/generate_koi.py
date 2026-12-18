@@ -520,7 +520,15 @@ def build_svg(weeks, commits, total_contribs, user):
   <text x="36" y="90" class="serif" style="font-size:34px">Software Engineer @ Microsoft</text>
   <text x="36" y="130" class="serif" style="font-size:26px">Cloud Infrastructure · Distributed Systems · Observability</text>
   <text x="36" y="164" class="serif" style="font-size:22px;font-style:italic;fill:url(#accent)">Turning chaos into architecture</text>
-  <text x="14" y="{BOX_TOP - 12}" style="font-size:16px">🐟 {total_contribs} contributions in the last year · {commits} commits</text>
+  <g transform="translate(16,{BOX_TOP - 18})">
+	<path d="M15 0 L23 -6 Q21 0 23 6 Z" fill="#ff7a2f"/>
+	<path d="M3 -3 Q8 -9 11 -4 Z M3 3 Q8 9 11 4 Z" fill="#ffb27a" opacity="0.9"/>
+	<ellipse cx="7" cy="0" rx="9" ry="4.6" fill="#fff4ea"/>
+	<path d="M0 -2.5 Q4 -5 8 -3 Q7 0 3 1 Q0 1 0 -2.5 Z M9 1 Q12 -2 15 0 Q12 3 9 1 Z" fill="#ff5a1f"/>
+	<circle cx="6" cy="2" r="1.2" fill="#1a1a1a"/>
+	<circle cx="1.2" cy="-0.6" r="0.8" fill="#1a1a1a"/>
+  </g>
+  <text x="44" y="{BOX_TOP - 12}" style="font-size:16px">{total_contribs} contributions in the last year · {commits} commits</text>
   <rect x="12.5" y="{BOX_TOP + 0.5}" width="{width - 25}" height="{box_bottom - BOX_TOP}" rx="6" fill="url(#water)" stroke="{BORDER}"/>
   <g>{month_text}{day_text}</g>
   <g>{''.join(cells)}</g>
