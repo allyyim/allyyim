@@ -6,7 +6,7 @@
 
 </div>
 
-## 🎯 Building Observable Cloud Systems
+## 🎯 What I Do
 
 <p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
