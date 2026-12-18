@@ -12,7 +12,7 @@
 
 <p align="center"><img src="./assets/focus.svg" alt="Observability · Azure Cloud · Identity &amp; Access · Distributed Systems" width="100%"/></p>
 
-<p align="center"><sub><b>Also:</b> 🥽 Mixed reality (Unity · Unreal · Blender) · 📋 Product &amp; project management · 🎨 Full-stack UI/UX (Figma)</sub></p>
+<p align="center"><img src="./assets/beyond.svg" alt="Beyond the backend: Mixed reality (Unity · Unreal · Blender) · Product &amp; project management · UI/UX design (Figma · full-stack)" width="100%"/></p>
 
 ---
 
