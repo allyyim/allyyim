@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import math
 import os
+import colorsys
 import random
 import sys
 import urllib.request
@@ -374,6 +375,19 @@ def lily_pad(cx, cy, r, px, notch_deg, flower, bob_begin):
 			f'repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>')
 
 
+def vary(hex_color, rng, active):
+	"""Nudge a cell's hue/brightness so the pond looks organic rather than flat."""
+	r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+	h, l, s = colorsys.rgb_to_hls(r, g, b)
+	if active:
+		h = (h + rng.uniform(-0.06, 0.05)) % 1
+		l = min(0.85, max(0.05, l * rng.uniform(0.85, 1.12)))
+		s = min(1, s * rng.uniform(0.85, 1.05))
+	else:
+		l *= rng.uniform(0.88, 1.12)
+	return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(h, l, s))
+
+
 def build_svg(weeks, commits, total_contribs, user):
 	active_days, streak = activity(weeks)
 	scale, n_colors, swim_dur, tail_dur, level, tier = compute_traits(total_contribs, active_days, streak)
@@ -387,11 +401,13 @@ def build_svg(weeks, commits, total_contribs, user):
 
 	# contribution cells + ripples on active days
 	rng = random.Random(user)
+	hue_rng = random.Random(user + "hue")
 	cells, ripples, active_cells = [], [], []
 	for c, week in enumerate(weeks):
 		for day in week:
 			x, y = GRID_X + c * STEP, GRID_Y + day["weekday"] * STEP
-			color = LEVEL_COLORS.get(day["contributionLevel"], LEVEL_COLORS["NONE"])
+			color = vary(LEVEL_COLORS.get(day["contributionLevel"], LEVEL_COLORS["NONE"]), hue_rng,
+						 day["contributionCount"] > 0)
 			cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>')
 			if day["contributionCount"] > 0:
 				active_cells.append((day["date"], x, y, color))
