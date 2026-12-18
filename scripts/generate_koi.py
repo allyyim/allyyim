@@ -52,7 +52,7 @@ HEADER_H = 206  # intro text block above the pond
 BOX_TOP = HEADER_H + 34
 POND_PAD = 8
 GRID_X, GRID_Y = 52, BOX_TOP + POND_PAD + 40
-FRAMES = 10
+FRAMES = 16
 SIZE_TIERS = 10
 
 
@@ -366,7 +366,7 @@ def build_svg(weeks, commits, total_contribs, user):
 			color = LEVEL_COLORS.get(day["contributionLevel"], LEVEL_COLORS["NONE"])
 			cells.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2" fill="{color}"/>')
 			if day["contributionCount"] > 0:
-				ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 3, 20, rng.uniform(0, 9), 3.6, 9, 2, color, 0.7))
+				ripples.append(water_ripple(x + CELL / 2, y + CELL / 2, 2, 18, rng.uniform(0, 11), 4.5, 11, 2, color, 0.5))
 
 	# month labels like GitHub's (skip one that would collide with the next)
 	labels, prev = [], None
@@ -419,15 +419,20 @@ def build_svg(weeks, commits, total_contribs, user):
 	cum = [0.0]
 	for a, b in zip(pts, pts[1:]):
 		cum.append(cum[-1] + math.dist(a, b))
-	n_wake = int(swim_dur / 1.2)
+	surge_n, surge_a = 2 * round(swim_dur / 7), 0.35
+
+	def progress(t):
+		return t + surge_a / (2 * math.pi * surge_n) * math.sin(2 * math.pi * surge_n * t)
+
+	n_wake = int(swim_dur / 0.7)
 	wake, j = [], 0
 	for i in range(n_wake):
-		target = cum[-1] * i / n_wake
+		target = cum[-1] * progress(i / n_wake)
 		while cum[j + 1] < target:
 			j += 1
 		x, y = pts[j]
 		begin = swim_dur * i / n_wake
-		wake.append(water_ripple(x, y, 8 * scale, 34 * scale, begin, 3.2, swim_dur, 3, "#bdf3ff", 0.55))
+		wake.append(water_ripple(x, y, 5 * scale, 28 * scale, begin, 2.8, swim_dur, 2, "#bdf3ff", 0.32))
 
 	phases = [2 * math.pi * i / FRAMES for i in range(FRAMES)]
 	body_frames = [body_outline(p) for p in phases]
@@ -436,7 +441,11 @@ def build_svg(weeks, commits, total_contribs, user):
 	caption = (f"Lv.{level} koi  ·  size {tier}/{SIZE_TIERS}  ·  {commits} commits this year  ·  {active_days}/30 active days  ·  "
 			   f"{streak}-day streak  ·  {len(colors)}/{len(PALETTE)} colors")
 	updated = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
-	motion = f'<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" path="{swim_path}"/>'
+	ticks = [i / 240 for i in range(241)]
+	key_times = ";".join(f"{t:.4f}" for t in ticks)
+	key_points = ";".join(f"{min(1.0, max(0.0, progress(t))):.4f}" for t in ticks)
+	motion = (f'<animateMotion dur="{swim_dur}s" repeatCount="indefinite" rotate="auto" calcMode="linear" '
+			  f'keyTimes="{key_times}" keyPoints="{key_points}" path="{swim_path}"/>')
 
 	return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Cloud Infrastructure · Distributed Systems · Observability. Koi pond over my contribution graph: {caption}">
   <defs>
