@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/koi.svg" alt="Hi, I'm Alison Yim — Software Engineer @ Microsoft · Cloud Infrastructure · Distributed Systems · Observability, with a koi that grows and gains color with my GitHub activity" width="100%"/>
+<img src="./assets/koi.svg" alt="Hi, I'm Alison Yim — Software Engineer @Microsoft · Cloud Infrastructure · Distributed Systems · Observability, with a koi that grows and gains color with my GitHub activity" width="100%"/>
 
 <img src="./assets/koi-icon.svg" height="14" alt="koi"> <i>My koi <b>grows every 25 contributions</b> and <b>gains color</b> the more often I commit.</i>
 
